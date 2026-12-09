@@ -65,7 +65,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
 
-    h2, h3, h4 { margin-top: 0; color: var(--primary); }
+    h2, h3 { margin-top: 0; color: var(--primary); }
 
     .grid {
       display: grid;
@@ -103,7 +103,6 @@
     button.secondary { background: #e8eef5; color: var(--ink); }
     button.accent { background: var(--accent); color: #fff; }
     button.danger { background: var(--danger); color: #fff; }
-    button.sm { padding: 5px 10px; font-size: 0.82rem; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     nav.tabs {
@@ -160,7 +159,7 @@
 
     .drive-link {
       display: inline-block;
-      margin-top: 4px;
+      margin-top: 6px;
       color: var(--primary);
       font-weight: 600;
       text-decoration: underline;
@@ -188,10 +187,6 @@
       padding: 18px;
     }
 
-    .modal.wide {
-      max-width: 900px;
-    }
-
     .checkbox-row {
       display: flex;
       align-items: center;
@@ -201,95 +196,10 @@
     .checkbox-row input[type="checkbox"] {
       width: auto;
     }
-
-    /* تنسيق نموذج (3) قرار إداري بتوقيع جزاء تأديبي */
-    .form3-sheet {
-      border: 2px solid #17202a;
-      border-radius: 8px;
-      padding: 16px;
-      background: #fff;
-      color: #17202a;
-      font-size: 0.88rem;
-    }
-
-    .form3-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      border-bottom: 2px solid #17202a;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .form3-section-title {
-      background: #eef2f7;
-      border-right: 4px solid var(--primary);
-      padding: 6px 10px;
-      font-weight: 700;
-      margin: 12px 0 8px;
-    }
-
-    .form3-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 14px;
-    }
-
-    .form3-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 8px 10px;
-      background: #fcfdff;
-    }
-
-    .form3-check-line {
-      margin: 5px 0;
-    }
-
-    .form3-note {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border: 1px dashed #64748b;
-      border-radius: 6px;
-      background: #f8fafc;
-      font-size: 0.83rem;
-    }
-
-    .form3-sign-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .form3-ru {
-      direction: ltr;
-      text-align: left;
-      color: #334155;
-      font-size: 0.8rem;
-      margin-top: 3px;
-    }
-
-    @media print {
-      body * { visibility: hidden !important; }
-      #form3PrintableArea, #form3PrintableArea * { visibility: visible !important; }
-      #form3PrintableArea {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        max-height: none;
-        overflow: visible;
-        border: none;
-        padding: 10px;
-        background: #fff;
-      }
-      .no-print { display: none !important; }
-    }
   </style>
 </head>
 <body>
-  <header class="no-print">
+  <header>
     <div>
       <span class="brand">Cairo Café — DMS</span>
       <span id="connBadge" class="badge">جاري التهيئة...</span>
@@ -301,7 +211,7 @@
     </div>
   </header>
 
-  <div class="container no-print">
+  <div class="container">
     <div id="globalNotice" class="hidden"></div>
 
     <!-- شاشة تسجيل الدخول -->
@@ -476,7 +386,7 @@
         <button id="submitDocBtn">حفظ وإرسال المستند</button>
       </div>
 
-      <!-- 4) الجزاءات والمخالفات + نموذج (3) وطباعته -->
+      <!-- 4) الجزاءات والمخالفات (حكم التكرار 1 الجديد + إقرار الموظف بالغرامة الكاملة) -->
       <div id="tab-disciplinary" class="tab-panel card hidden">
         <h3>المخالفات والجزاءات التأديبية (UZS)</h3>
 
@@ -553,7 +463,7 @@
           <button id="createDiscBtn" class="accent" style="margin-top: 8px;">اعتماد وتسجيل القرار التأديبي</button>
         </div>
 
-        <h4>سجل القرارات التأديبية (نموذج 3)</h4>
+        <h4>سجل القرارات التأديبية</h4>
         <div style="overflow:auto;">
           <table>
             <thead>
@@ -564,7 +474,6 @@
                 <th>الجزاء / الغرامة (UZS)</th>
                 <th>تعويض العجز (UZS)</th>
                 <th>الحالة</th>
-                <th>نموذج (3)</th>
               </tr>
             </thead>
             <tbody id="discTableBody"></tbody>
@@ -685,7 +594,7 @@
   </div>
 
   <!-- نافذة إعدادات الربط -->
-  <div id="connModal" class="modal-backdrop hidden no-print">
+  <div id="connModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3>إعدادات الاتصال بـ Google Apps Script</h3>
       <div class="field">
@@ -704,13 +613,8 @@
   </div>
 
   <!-- نافذة تفاصيل المستند والمرفق -->
-  <div id="docModal" class="modal-backdrop hidden no-print">
+  <div id="docModal" class="modal-backdrop hidden">
     <div class="modal" id="docModalContent"></div>
-  </div>
-
-  <!-- نافذة معاينة وطباعة نموذج (3) قرار إداري بتوقيع جزاء تأديبي -->
-  <div id="form3Modal" class="modal-backdrop hidden">
-    <div class="modal wide" id="form3PrintableArea"></div>
   </div>
 
   <script>
@@ -898,7 +802,7 @@
         const perms = {
           groups,
           canApprove: isOwner || isAdmin,
-          canManageUsers: isOwner,
+          canManageUsers: isOwner, // محصور بالمالك فقط وليس ADMIN
           canManageDisciplinary: isOwner || isAdmin,
           canCalculateIncentives: isOwner || isAdmin,
           canViewAudit: isOwner || isAdmin,
@@ -977,25 +881,14 @@
         const item = {
           caseId: 'DSP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
           caseCode: 'DSC-2026-' + String(db.disciplinary.length + 1).padStart(4, '0'),
-          employeeUserId: emp.userId,
           employeeName: emp.name,
-          employeeGroup: (emp.allGroups || [emp.primaryGroup]).join(', '),
-          violationCode: v.code,
-          violationCategory: v.category,
           violationLabel: v.label,
           occurrenceCount: Number(data.occurrenceCount || 1),
-          isGrossViolation: Boolean(v.isGross),
-          incidentDate: data.incidentDate || new Date().toISOString().slice(0, 10),
-          discoveryDate: data.discoveryDate || new Date().toISOString().slice(0, 10),
-          decisionDate: data.decisionDate || new Date().toISOString().slice(0, 10),
-          writtenExplanationProvided: Boolean(data.writtenExplanationProvided),
-          twoWitnessesAct: Boolean(data.twoWitnessesAct),
           penaltyType: data.penaltyType,
           finePct,
           fineAmountUzs,
           damageCompensationUzs: Number(data.damageCompensationUzs || 0),
           employeeAcknowledgedFullFine: Boolean(data.employeeAcknowledgedFullFine),
-          issuedBy: currentUser ? currentUser.name : 'الإدارة',
           revoked: false
         };
         db.disciplinary.unshift(item);
@@ -1050,6 +943,7 @@
 
     function applyPermissionsToUi() {
       const perms = (state.session && state.session.permissions) || {};
+      // إخفاء قائمة وإدارة المستخدمين والمجموعات عن ADMIN وباقي المجموعات غير OWNER
       const usersTab = document.getElementById('usersTabBtn');
       if (perms.canManageUsers) {
         usersTab.classList.remove('hidden');
@@ -1060,6 +954,7 @@
         }
       }
 
+      // تعبئة أنواع المستندات المتاحة
       const selectEl = document.getElementById('newDocType');
       const allowed = Array.isArray(perms.allowedCreateTypes) && perms.allowedCreateTypes.length
         ? perms.allowedCreateTypes
@@ -1106,13 +1001,6 @@
       return String(str || '').replace(/"/g, '&quot;');
     }
 
-    function formatDateShort(val) {
-      if (!val) return '—';
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return String(val).slice(0, 10);
-      return d.toISOString().slice(0, 10);
-    }
-
     async function refreshDashboard() {
       const res = await callApi('getDashboardData');
       const s = res.stats || {};
@@ -1157,10 +1045,10 @@
           <td>${escapeHtml(d.status)}</td>
           <td>${renderDriveLinkHtml(d.attachmentUrl, d.attachmentName)}</td>
           <td>
-            <button class="secondary sm" onclick="openDocDetails('${escapeAttr(d.docId)}')">تفاصيل</button>
+            <button class="secondary" onclick="openDocDetails('${escapeAttr(d.docId)}')">تفاصيل</button>
             ${canApprove ? `
-              <button class="sm" onclick="changeDocStatus('${escapeAttr(d.docId)}', 'APPROVED')">اعتماد</button>
-              <button class="danger sm" onclick="changeDocStatus('${escapeAttr(d.docId)}', 'REJECTED')">رفض</button>
+              <button onclick="changeDocStatus('${escapeAttr(d.docId)}', 'APPROVED')">اعتماد</button>
+              <button class="danger" onclick="changeDocStatus('${escapeAttr(d.docId)}', 'REJECTED')">رفض</button>
             ` : ''}
           </td>
         </tr>
@@ -1226,8 +1114,8 @@
 
     async function refreshDisciplinary() {
       const res = await callApi('listDisciplinary');
-      state.disciplinary = res.cases || [];
-      document.getElementById('discTableBody').innerHTML = state.disciplinary.length ? state.disciplinary.map(c => `
+      const list = res.cases || [];
+      document.getElementById('discTableBody').innerHTML = list.length ? list.map(c => `
         <tr>
           <td>${escapeHtml(c.caseCode)}</td>
           <td>${escapeHtml(c.employeeName)}</td>
@@ -1239,132 +1127,9 @@
           </td>
           <td>${Number(c.damageCompensationUzs || 0).toLocaleString('en-US')} UZS</td>
           <td>${c.revoked ? 'مرفوع' : 'ساري'}</td>
-          <td>
-            <button class="secondary sm" onclick="openForm3PrintModal('${escapeAttr(c.caseId)}', false)">معاينة / طباعة نموذج (3)</button>
-          </td>
         </tr>
-      `).join('') : '<tr><td colspan="7" class="muted">لا توجد قرارات تأديبية مسجلة.</td></tr>';
+      `).join('') : '<tr><td colspan="6" class="muted">لا توجد قرارات تأديبية مسجلة.</td></tr>';
     }
-
-    // تعبئة وعرض وطباعة نموذج (3) قرار إداري بتوقيع جزاء تأديبي تلقائياً
-    window.openForm3PrintModal = function(caseId, autoPrint = false) {
-      const c = state.disciplinary.find(x => x.caseId === caseId);
-      if (!c) return;
-
-      const empObj = state.users.find(u => u.userId === c.employeeUserId) || {};
-      const deptOrRole = c.employeeGroup || empObj.primaryGroup || '—';
-      const occ = Number(c.occurrenceCount || 1);
-      const pType = String(c.penaltyType || '').toUpperCase();
-      const fineAmountFmt = Number(c.fineAmountUzs || 0).toLocaleString('en-US');
-      const damageFmt = Number(c.damageCompensationUzs || 0).toLocaleString('en-US');
-      const ackFullFine = Boolean(c.employeeAcknowledgedFullFine);
-
-      const box = document.getElementById('form3PrintableArea');
-      box.innerHTML = `
-        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-          <strong>معاينة نموذج (3) — جاهز للطباعة</strong>
-          <div style="display:flex; gap:8px;">
-            <button onclick="window.print()">طباعة رسمية الآن</button>
-            <button class="secondary" onclick="document.getElementById('form3Modal').classList.add('hidden')">إغلاق</button>
-          </div>
-        </div>
-
-        <div class="form3-sheet">
-          <div class="form3-header">
-            <div>
-              <strong>CAIRO CAFÉ | كايرو كافيه</strong><br/>
-              <span>نموذج (3): قرار إداري بتوقيع جزاء تأديبي (إنذار كتابي أو غرامة)</span>
-              <div class="form3-ru">ФОРМА № 3: ПРИКАЗ О ПРИМЕНЕНИИ ДИСЦИПЛИНАРНОГО ВЗЫСКАНИЯ</div>
-            </div>
-            <div style="text-align:left;">
-              <div><strong>رقم القرار الإداري:</strong> ${escapeHtml(c.caseCode || '—')}</div>
-              <div><strong>تاريخ صدور القرار:</strong> ${escapeHtml(formatDateShort(c.decisionDate))}</div>
-              <div class="form3-ru">№ ${escapeHtml(c.caseCode || '—')} | Дата: ${escapeHtml(formatDateShort(c.decisionDate))}</div>
-            </div>
-          </div>
-
-          <div class="form3-section-title">أولاً: بيانات القرار والموظف المخالف — I. РЕКВИЗИТЫ ПРИКАЗА И ДАННЫЕ РАБОТНИКА</div>
-          <div class="form3-grid">
-            <div class="form3-box">
-              <strong>اسم الموظف الكامل:</strong> ${escapeHtml(c.employeeName || '—')}
-              <div class="form3-ru">Ф.И.О. работника: ${escapeHtml(c.employeeName || '—')}</div>
-            </div>
-            <div class="form3-box">
-              <strong>المسمى الوظيفي والقسم:</strong> ${escapeHtml(deptOrRole)}
-              <div class="form3-ru">Должность и отдел: ${escapeHtml(deptOrRole)}</div>
-            </div>
-          </div>
-
-          <div class="form3-section-title">ثانياً: بيان المخالفة والمستندات المؤيدة — II. ОПИСАНИЕ ПРОСТУПКА И ОСНОВАНИЯ ПРИКАЗА</div>
-          <div class="form3-box">
-            <div><strong>نوع المخالفة وتاريخ وقوعها:</strong> ${escapeHtml(c.violationLabel || '—')} (${escapeHtml(formatDateShort(c.incidentDate))})</div>
-            <div><strong>البند المرجعي في اللائحة الداخلية لـ Cairo Café:</strong> ${escapeHtml(c.violationCode || '—')} — ${escapeHtml(c.violationCategory || '—')}</div>
-            <div class="form3-check-line">
-              <strong>تكرار المخالفة:</strong>
-              ${occ === 1 ? '[☑] المرة الأولى' : '[ ] المرة الأولى'} &nbsp;|&nbsp;
-              ${occ === 2 ? '[☑] المرة الثانية' : '[ ] المرة الثانية'} &nbsp;|&nbsp;
-              ${occ >= 3 ? '[☑] المرة الثالثة' : '[ ] المرة الثالثة'}
-            </div>
-            <div class="form3-check-line">
-              <strong>المستندات المؤيدة:</strong>
-              ${c.writtenExplanationProvided ? '[☑] إفادة الموظف' : '[ ] إفادة الموظف'} (${escapeHtml(formatDateShort(c.discoveryDate))}) &nbsp;|&nbsp;
-              ${c.twoWitnessesAct ? '[☑] محضر امتناع / شاهدين' : '[ ] محضر امتناع / شاهدين'}
-            </div>
-            <div class="form3-ru">
-              Нарушение: ${escapeHtml(c.violationLabel || '—')} | Повторность: ${occ}-й раз | Объяснительная: ${c.writtenExplanationProvided ? 'Да' : 'Нет'}
-            </div>
-          </div>
-
-          <div class="form3-section-title">ثالثاً: منطوق القرار التأديبي — III. РЕЗОЛЮТИВНАЯ ЧАСТЬ</div>
-          <div class="form3-box">
-            <div class="form3-check-line">
-              ${pType === 'WARNING' ? '[☑]' : '[ ]'} <strong>أولاً:</strong> توجيه إنذار كتابي رسمي (Hayfsan) مع التنبيه بعدم التكرار.
-            </div>
-            <div class="form3-check-line">
-              ${pType === 'FINE' ? '[☑]' : '[ ]'} <strong>ثانياً:</strong> توقيع غرامة مالية بنسبة (<strong>${escapeHtml(c.finePct || 0)}%</strong>) من متوسط الأجر الشهري، بمبلغ وقدره (<strong>${escapeHtml(fineAmountFmt)}</strong>) سوم أوزبكي (UZS).
-            </div>
-            <div class="form3-check-line">
-              ${pType === 'TERMINATION' ? '[☑]' : '[ ]'} <strong>ثالثاً:</strong> إنهاء عقد العمل وفقاً للأحكام النظامية المعتمدة.
-            </div>
-            <div class="form3-check-line">
-              <strong>الالتزام المالي المستقل إن وُجد (المواد 337-344):</strong> إلزام الموظف بتعويض الضرر المادي / عجز الكاشير بمبلغ (<strong>${escapeHtml(damageFmt)}</strong>) سوم أوزبكي (UZS).
-            </div>
-            <div class="form3-check-line">
-              ${ackFullFine ? '[☑]' : '[ ]'} <strong>إقرار الموظف بدفع الغرامة كاملة</strong> (عند انطباق حكم المخالفة الجسيمة أو الإقرار الصريح).
-            </div>
-            <div class="form3-note">
-              <strong>ملاحظة:</strong> يسري هذا الجزاء لمدة سنة واحدة ويُوقف خلاله صرف الحوافز والمكافآت (المادة 315). يحق للإدارة رفع الجزاء قبل انقضاء السنة بقرار منها أو بطلب من الموظف أو رئيسه المباشر.
-              <div class="form3-ru">Примечание: Взыскание действует 1 год; в этот период премии не выплачиваются (ст. 315 ТК РУз).</div>
-            </div>
-          </div>
-
-          <div class="form3-section-title">رابعاً: اعتماد الإدارة وإقرار الموظف بالعلم والاستلام — IV. УТВЕРЖДЕНИЕ И ОЗНАКОМЛЕНИЕ</div>
-          <div class="form3-sign-grid">
-            <div class="form3-box">
-              <strong>اعتماد الإدارة (المدير العام / مدير الفرع):</strong><br/>
-              الاسم: ${escapeHtml(c.issuedBy || '—')}<br/>
-              التوقيع والختم: _______________________
-              <div class="form3-ru">Утверждаю: ${escapeHtml(c.issuedBy || '—')}</div>
-            </div>
-            <div class="form3-box">
-              <strong>إقرار الموظف (المادة 313 من قانون العمل):</strong><br/>
-              أقر بأنني اطلعت على هذا القرار واستلمت نسخة منه في غضون 3 أيام عمل من صدوره.<br/>
-              توقيع الموظف: ______________ | التاريخ: ____/____/2026
-              <div class="form3-ru">Ознакомлен (а) и копию получил (а): ______________</div>
-            </div>
-          </div>
-          <div class="form3-box" style="margin-top:8px;">
-            <strong>في حال رفض الموظف التوقيع بالعلم، يُثبت ذلك بتوقيع شاهدين:</strong>
-            شاهد (1): ___________________ &nbsp;|&nbsp; شاهد (2): ___________________
-          </div>
-        </div>
-      `;
-
-      document.getElementById('form3Modal').classList.remove('hidden');
-      if (autoPrint) {
-        setTimeout(() => window.print(), 120);
-      }
-    };
 
     async function refreshAudit() {
       const res = await callApi('listAuditLogs', { limit: 100 });
@@ -1423,6 +1188,7 @@
       document.getElementById('loginSection').classList.remove('hidden');
     }
 
+    // الأحداث
     document.getElementById('openConnModalBtn').addEventListener('click', () => {
       document.getElementById('cfgWebAppUrl').value = state.config.webAppUrl || '';
       document.getElementById('cfgDemoMode').checked = Boolean(state.config.demoMode);
@@ -1468,6 +1234,7 @@
 
     document.getElementById('newDocType').addEventListener('change', toggleDocTypeFields);
 
+    // رفع المرفق إلى Google Drive عند اختياره أو إرساله مع المستند
     document.getElementById('docAttachmentInput').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) {
@@ -1640,9 +1407,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2]
-
-<ElicitationsGroup message="بعد تجربة نموذج (3) وطباعته، ما الخطوة التالية؟">
-  <Elicitation label="إضافة طباعة مباشرة من زر واحد" query="اجعل زر طباعة نموذج (3) في الجدول يفتح النموذج ويُشغّل نافذة الطباعة مباشرة بنقرة واحدة."/>
-  <Elicitation label="إضافة نموذج جديد بعد نجاح التجربة" query="بعد نجاح تجربة نموذج (3)، أضف نموذج إغلاق الجردية اليومي DAILY_CLOSING كخطوة تالية بنفس الأسلوب الخفيف."/>
-</ElicitationsGroup>

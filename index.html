@@ -136,6 +136,14 @@
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
 
+    .control[readonly],
+    .control:disabled {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
     textarea.control { min-height: 78px; resize: vertical; }
 
     .login-wrap {
@@ -580,29 +588,30 @@
         <section id="tab-create" class="hidden">
           <div class="card">
             <h2 class="card-title">إنشاء مستند أو نموذج جديد</h2>
-            <p class="card-sub">تتغير الحقول والجداول الديناميكية تلقائياً حسب نوع النموذج وصلاحياتك.</p>
+            <p class="card-sub">يُحدَّد القسم تلقائياً وفق صلاحيتك، ويُصاغ عنوان المستند تلقائياً، وتتوافق حقول النموذج مع نوع الطلب.</p>
 
             <form id="createDocForm" onsubmit="submitCreateDocument(event)">
               <div class="form-grid">
                 <div class="field">
                   <label for="docTypeSelect">نوع المستند / النموذج</label>
-                  <select id="docTypeSelect" class="control" onchange="renderDynamicForm()"></select>
+                  <select id="docTypeSelect" class="control" onchange="onDocFormContextChange()"></select>
                 </div>
 
                 <div class="field">
-                  <label for="docDepartmentSelect">القسم</label>
-                  <select id="docDepartmentSelect" class="control" onchange="recalculateAll()">
+                  <label for="docDepartmentSelect">القسم (تلقائي حسب الصلاحية - قراءة فقط)</label>
+                  <select id="docDepartmentSelect" class="control" disabled aria-readonly="true">
                     <option value="FLOOR">الصالة (FLOOR)</option>
                     <option value="BAR">البار (BAR)</option>
                     <option value="KITCHEN">المطبخ (KITCHEN)</option>
                     <option value="CASHIER">الكاشير / النقدية (CASHIER)</option>
                     <option value="ADMIN">الإدارة (ADMIN)</option>
+                    <option value="ALL">جميع الأقسام (ALL)</option>
                   </select>
                 </div>
 
                 <div class="field">
-                  <label for="docTitleInput">عنوان المستند / ملخص الطلب</label>
-                  <input id="docTitleInput" class="control" type="text" required placeholder="مثال: إقرار موافقة على اللائحة أو جرد المطبخ" />
+                  <label for="docTitleInput">عنوان المستند / ملخص الطلب (تلقائي - قراءة فقط)</label>
+                  <input id="docTitleInput" class="control" type="text" readonly required />
                 </div>
 
                 <div class="field">
@@ -614,7 +623,7 @@
               <div id="dynamicFieldsContainer"></div>
 
               <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
-                <button class="btn btn-outline" type="button" onclick="renderDynamicForm()">إعادة ضبط الحقول</button>
+                <button class="btn btn-outline" type="button" onclick="onDocFormContextChange()">إعادة ضبط الحقول</button>
                 <button id="submitDocBtn" class="btn btn-primary" type="submit">حفظ وإرسال المستند</button>
               </div>
             </form>
@@ -974,9 +983,26 @@
   <script>
     const CURRENCY = 'UZS';
 
+    // مفاتيح الواجهة تشمل خيارات الطلب الإداري المتوافقة (إجازة مرضية، إذن تأخير، استئذان، طلب إداري عام)
+    const FORM_TYPE_OPTIONS = [
+      { key: 'SICK_LEAVE', docType: 'SICK_LEAVE', requestKind: 'إجازة مرضية', label: 'طلب إجازة مرضية' },
+      { key: 'PERMISSION_LATE', docType: 'PERMISSION', requestKind: 'إذن تأخير', label: 'طلب إذن تأخير' },
+      { key: 'PERMISSION_LEAVE', docType: 'PERMISSION', requestKind: 'استئذان', label: 'طلب استئذان' },
+      { key: 'ADMIN_REQUEST', docType: 'ADMIN_REQUEST', requestKind: 'طلب إداري عام', label: 'طلب إداري عام' },
+      { key: 'POLICY_ACK', docType: 'POLICY_ACK', requestKind: 'إقرار اللائحة', label: 'إقرار العلم والموافقة على اللائحة' },
+      { key: 'INV_RECEIVE', docType: 'INV_RECEIVE', requestKind: 'استلام مواد', label: 'نموذج استلام مواد' },
+      { key: 'INV_COUNT', docType: 'INV_COUNT', requestKind: 'جرد مواد', label: 'نموذج جرد المواد' },
+      { key: 'INV_REQUEST', docType: 'INV_REQUEST', requestKind: 'طلب مواد', label: 'نموذج طلب مواد' },
+      { key: 'FAULT_REPORT', docType: 'FAULT_REPORT', requestKind: 'تبليغ عن عطل', label: 'نموذج تبليغ عن عطل' },
+      { key: 'DAILY_CLOSING', docType: 'DAILY_CLOSING', requestKind: 'إغلاق جردية يومي', label: 'طلب إغلاق الجردية اليومي' },
+      { key: 'PAYMENT_VOUCHER', docType: 'PAYMENT_VOUCHER', requestKind: 'سند صرف', label: 'طلب سند صرف' },
+      { key: 'RECEIPT_VOUCHER', docType: 'RECEIPT_VOUCHER', requestKind: 'سند قبض', label: 'طلب سند قبض' },
+      { key: 'CUSTODY_SETTLEMENT', docType: 'CUSTODY_SETTLEMENT', requestKind: 'تسوية عهدة', label: 'طلب تسوية عهدة' }
+    ];
+
     const DOC_TYPE_LABELS = {
       SICK_LEAVE: 'طلب إجازة مرضية',
-      PERMISSION: 'طلب إذن خروج / تأخير',
+      PERMISSION: 'طلب إذن / استئذان',
       ADMIN_REQUEST: 'طلب إداري عام',
       POLICY_ACK: 'إقرار العلم والموافقة على اللائحة',
       INV_RECEIVE: 'نموذج استلام مواد',
@@ -1196,7 +1222,7 @@
             docId: 'DOC-SEED-1',
             docCode: 'CNT-2026-0001',
             docType: 'INV_COUNT',
-            title: 'جرد مواد البار الأسبوعي',
+            title: 'نموذج جرد المواد — البار (أسبوعي)',
             department: 'BAR',
             createdByUserId: 'U-004',
             createdByName: 'تيمور - باريستا وجرد البار',
@@ -1222,7 +1248,7 @@
             docId: 'DOC-SEED-2',
             docCode: 'PV-2026-0002',
             docType: 'PAYMENT_VOUCHER',
-            title: 'سند صرف صيانة ماكينة القهوة',
+            title: 'طلب سند صرف — البار',
             department: 'BAR',
             createdByUserId: 'U-006',
             createdByName: 'مدينا - كاشير الوردية',
@@ -1680,6 +1706,85 @@
     function r2(v) { return Math.round((Number(v) + Number.EPSILON) * 100) / 100; }
     function fmtMoney(v) { return r2(v).toLocaleString('uz-UZ', { maximumFractionDigits: 2 }) + ' ' + CURRENCY; }
 
+    function getSelectedFormMeta() {
+      const key = document.getElementById('docTypeSelect').value;
+      return FORM_TYPE_OPTIONS.find(x => x.key === key) || FORM_TYPE_OPTIONS[0];
+    }
+
+    // تحديد القسم تلقائياً حسب صلاحيات المستخدم ونوع النموذج
+    function resolveDepartmentByPermission(meta) {
+      const groups = (state.permissions && state.permissions.groups) || [];
+      const scope = String((state.permissions && state.permissions.inventoryScope) || 'NONE').toUpperCase();
+      const primary = String((state.user && state.user.primaryGroup) || 'ADMIN').toUpperCase();
+
+      const isInvDoc = ['INV_RECEIVE', 'INV_COUNT', 'INV_REQUEST', 'FAULT_REPORT'].includes(meta.docType);
+      const isCashDoc = ['DAILY_CLOSING', 'PAYMENT_VOUCHER', 'RECEIPT_VOUCHER', 'CUSTODY_SETTLEMENT'].includes(meta.docType);
+
+      if (isInvDoc) {
+        if (scope === 'BAR' || scope === 'KITCHEN') return scope;
+        if (groups.includes('BAR')) return 'BAR';
+        if (groups.includes('KITCHEN')) return 'KITCHEN';
+        if (scope === 'ALL' || groups.includes('OWNER') || groups.includes('ADMIN')) return 'ALL';
+      }
+
+      if (isCashDoc) {
+        if (groups.includes('CASHIER')) return 'CASHIER';
+        if (groups.includes('OWNER') || groups.includes('ADMIN')) return 'CASHIER';
+      }
+
+      if (groups.includes('OWNER') || groups.includes('ADMIN')) {
+        if (meta.docType === 'POLICY_ACK') return primary === 'OWNER' ? 'ADMIN' : primary;
+        return 'ADMIN';
+      }
+
+      if (groups.includes('CASHIER')) return 'CASHIER';
+      if (groups.includes('BAR')) return 'BAR';
+      if (groups.includes('KITCHEN')) return 'KITCHEN';
+      if (groups.includes('FLOOR')) return 'FLOOR';
+
+      return primary || 'ADMIN';
+    }
+
+    function syncDepartmentAndTitle() {
+      const meta = getSelectedFormMeta();
+      const deptSelect = document.getElementById('docDepartmentSelect');
+      const resolvedDept = resolveDepartmentByPermission(meta);
+      deptSelect.value = resolvedDept;
+      deptSelect.disabled = true;
+
+      const deptName = DEPT_LABELS[resolvedDept] || resolvedDept;
+      const actorName = state.user ? state.user.name : '';
+      let autoTitle = `${meta.label} — ${deptName}`;
+
+      if (meta.docType === 'POLICY_ACK') {
+        const empInput = document.getElementById('fAckEmployeeName');
+        const dateInput = document.getElementById('fAckDate');
+        const empName = (empInput && empInput.value.trim()) || actorName;
+        const ackDate = (dateInput && dateInput.value) || '';
+        autoTitle = `إقرار موافقة على اللائحة — ${empName}${ackDate ? ' (' + ackDate + ')' : ''}`;
+      } else if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(meta.docType)) {
+        const dateInput = document.getElementById('fReqDate');
+        const reqDate = (dateInput && dateInput.value) || '';
+        autoTitle = `${meta.label} — ${actorName}${reqDate ? ' (' + reqDate + ')' : ''}`;
+      } else if (meta.docType === 'INV_COUNT') {
+        const cType = (document.getElementById('fCountType') && document.getElementById('fCountType').value) || '';
+        autoTitle = `${meta.label} — ${deptName}${cType ? ' (' + cType + ')' : ''}`;
+      } else if (meta.docType === 'DAILY_CLOSING') {
+        const shift = (document.getElementById('fShift') && document.getElementById('fShift').value) || '';
+        autoTitle = `${meta.label} — ${deptName}${shift ? ' (' + shift + ')' : ''}`;
+      }
+
+      const titleInput = document.getElementById('docTitleInput');
+      titleInput.value = autoTitle;
+      titleInput.readOnly = true;
+    }
+
+    function onDocFormContextChange() {
+      syncDepartmentAndTitle();
+      renderDynamicForm();
+      syncDepartmentAndTitle();
+    }
+
     function computeLocalTotals(docType, formData) {
       const rawRows = Array.isArray(formData.rows) ? formData.rows : [];
 
@@ -1822,7 +1927,7 @@
 
       populateViolationCatalogSelect();
       populateDocTypeSelects();
-      renderDynamicForm();
+      onDocFormContextChange();
       refreshAllData();
     }
 
@@ -1865,25 +1970,12 @@
     function populateDocTypeSelects() {
       const allowed = state.permissions.allowedCreateTypes || [];
       const select = document.getElementById('docTypeSelect');
-      select.innerHTML = allowed.map(t => `<option value="${t}">${DOC_TYPE_LABELS[t] || t}</option>`).join('');
+      const visibleOptions = FORM_TYPE_OPTIONS.filter(opt => allowed.includes(opt.docType));
+      select.innerHTML = visibleOptions.map(opt => `<option value="${opt.key}">${opt.label}</option>`).join('');
 
       const filterType = document.getElementById('filterType');
       filterType.innerHTML = '<option value="ALL">كل الأنواع</option>' +
         Object.keys(DOC_TYPE_LABELS).map(t => `<option value="${t}">${DOC_TYPE_LABELS[t]}</option>`).join('');
-
-      const deptSelect = document.getElementById('docDepartmentSelect');
-      const scope = state.permissions.inventoryScope;
-      if (scope && scope !== 'NONE' && scope !== 'ALL') {
-        deptSelect.value = scope;
-      } else if ((state.permissions.groups || []).includes('CASHIER')) {
-        deptSelect.value = 'CASHIER';
-      } else if ((state.permissions.groups || []).includes('BAR')) {
-        deptSelect.value = 'BAR';
-      } else if ((state.permissions.groups || []).includes('KITCHEN')) {
-        deptSelect.value = 'KITCHEN';
-      } else if ((state.permissions.groups || []).includes('FLOOR')) {
-        deptSelect.value = 'FLOOR';
-      }
     }
 
     function switchTab(tabName) {
@@ -1899,13 +1991,43 @@
     }
 
     function renderDynamicForm() {
-      const type = document.getElementById('docTypeSelect').value;
+      const meta = getSelectedFormMeta();
+      const type = meta.docType;
       const container = document.getElementById('dynamicFieldsContainer');
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // إجازة مرضية، إذن تأخير، استئذان، وطلب إداري عام:
+      // بنية الطلب الإداري متوافقة مع نوع الطلب وتبقى عبارة عن (تاريخ + حقل كتابي) دون تغيير حقيقة النموذج
+      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(type)) {
+        const placeholderMap = {
+          'إجازة مرضية': 'اكتب سبب الإجازة المرضية أو تفاصيلها...',
+          'إذن تأخير': 'اكتب سبب التأخير المتوقع أو وقت الوصول...',
+          'استئذان': 'اكتب سبب الاستئذان أو فترة الخروج...',
+          'طلب إداري عام': 'اكتب تفاصيل الطلب الإداري...'
+        };
+        const notesPlaceholder = placeholderMap[meta.requestKind] || 'اكتب تفاصيل الطلب...';
+
+        container.innerHTML = `
+          <div class="section-box">
+            <div class="section-head"><h3>بيانات ${meta.label}</h3></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fReqDate">تاريخ ${meta.requestKind}</label>
+                <input id="fReqDate" class="control" type="date" required value="${todayStr}" onchange="syncDepartmentAndTitle()" />
+              </div>
+              <div class="field">
+                <label for="fNotes">تفاصيل / بيان ${meta.requestKind}</label>
+                <textarea id="fNotes" class="control" required placeholder="${notesPlaceholder}"></textarea>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       if (type === 'POLICY_ACK') {
         const defaultName = state.user ? state.user.name : '';
         const defaultTitle = state.user ? (state.user.allGroups || [state.user.primaryGroup]).join(' / ') : '';
-        const todayStr = new Date().toISOString().slice(0, 10);
 
         container.innerHTML = `
           <div class="section-box">
@@ -1917,7 +2039,7 @@
             <div class="form-grid">
               <div class="field">
                 <label for="fAckEmployeeName">اسم الموظف الكامل</label>
-                <input id="fAckEmployeeName" class="control" type="text" required value="${defaultName}" />
+                <input id="fAckEmployeeName" class="control" type="text" required value="${defaultName}" oninput="syncDepartmentAndTitle()" />
               </div>
               <div class="field">
                 <label for="fAckJobTitle">المسمى الوظيفي</label>
@@ -1925,36 +2047,13 @@
               </div>
               <div class="field">
                 <label for="fAckDate">تاريخ التوقيع</label>
-                <input id="fAckDate" class="control" type="date" required value="${todayStr}" />
+                <input id="fAckDate" class="control" type="date" required value="${todayStr}" onchange="syncDepartmentAndTitle()" />
               </div>
             </div>
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
               <input id="fAckAgreed" type="checkbox" required />
               <span>أوافق وأقر بالعلم والالتزام بكافة بنود اللائحة الداخلية المرفقة</span>
             </label>
-          </div>
-        `;
-        return;
-      }
-
-      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(type)) {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات الطلب الإداري</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>من تاريخ</label>
-                <input id="fFromDate" class="control" type="date" />
-              </div>
-              <div class="field">
-                <label>إلى تاريخ / وقت</label>
-                <input id="fToDate" class="control" type="date" />
-              </div>
-            </div>
-            <div class="field">
-              <label>السبب / التفاصيل</label>
-              <textarea id="fNotes" class="control" placeholder="اكتب تفاصيل الطلب..."></textarea>
-            </div>
           </div>
         `;
         return;
@@ -2034,7 +2133,7 @@
             <div class="form-grid">
               <div class="field">
                 <label>نوع الجرد</label>
-                <select id="fCountType" class="control">
+                <select id="fCountType" class="control" onchange="syncDepartmentAndTitle()">
                   <option value="يومي">يومي</option>
                   <option value="أسبوعي">أسبوعي</option>
                   <option value="شهري">شهري</option>
@@ -2121,7 +2220,7 @@
             <div class="form-grid">
               <div class="field">
                 <label>الوردية</label>
-                <select id="fShift" class="control">
+                <select id="fShift" class="control" onchange="syncDepartmentAndTitle()">
                   <option value="صباحية">صباحية</option>
                   <option value="مسائية">مسائية</option>
                   <option value="ليلية">ليلية</option>
@@ -2315,22 +2414,23 @@
     }
 
     function collectRowsAndFormData() {
-      const type = document.getElementById('docTypeSelect').value;
+      const meta = getSelectedFormMeta();
+      const type = meta.docType;
       const formData = {};
       const val = (id) => {
         const el = document.getElementById(id);
         return el ? el.value : '';
       };
 
-      if (type === 'POLICY_ACK') {
+      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(type)) {
+        formData.requestKind = meta.requestKind;
+        formData.requestDate = val('fReqDate');
+        formData.notes = val('fNotes');
+      } else if (type === 'POLICY_ACK') {
         formData.employeeFullName = val('fAckEmployeeName').trim();
         formData.jobTitle = val('fAckJobTitle').trim();
         formData.ackDate = val('fAckDate');
         formData.policyAgreed = Boolean(document.getElementById('fAckAgreed') && document.getElementById('fAckAgreed').checked);
-      } else if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(type)) {
-        formData.fromDate = val('fFromDate');
-        formData.toDate = val('fToDate');
-        formData.notes = val('fNotes');
       } else if (type === 'FAULT_REPORT') {
         formData.equipment = val('fEquipment');
         formData.severity = val('fSeverity');
@@ -2395,7 +2495,8 @@
     }
 
     function recalculateAll() {
-      const type = document.getElementById('docTypeSelect').value;
+      const meta = getSelectedFormMeta();
+      const type = meta.docType;
       const formData = collectRowsAndFormData();
       const computed = computeLocalTotals(type, formData);
       const bar = document.getElementById('dynTotalsBar');
@@ -2464,7 +2565,9 @@
       const btn = document.getElementById('submitDocBtn');
       btn.disabled = true;
       try {
-        const docType = document.getElementById('docTypeSelect').value;
+        syncDepartmentAndTitle();
+        const meta = getSelectedFormMeta();
+        const docType = meta.docType;
         const department = document.getElementById('docDepartmentSelect').value;
         const title = document.getElementById('docTitleInput').value.trim();
         const formData = collectRowsAndFormData();
@@ -2487,9 +2590,8 @@
         });
 
         showToast(res.message || 'تم حفظ المستند بنجاح.', 'success');
-        document.getElementById('docTitleInput').value = '';
         fileInput.value = '';
-        renderDynamicForm();
+        onDocFormContextChange();
         await refreshAllData();
         switchTab('documents');
       } catch (err) {
@@ -2526,6 +2628,13 @@
         const p = doc.payload || {};
         return `الموظف: ${p.employeeFullName || doc.createdByName} | المسمى: ${p.jobTitle || '—'} | التاريخ: ${p.ackDate || '—'}`;
       }
+      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(doc.docType)) {
+        const p = doc.payload || {};
+        const kind = p.requestKind || (DOC_TYPE_LABELS[doc.docType] || doc.docType);
+        const dt = p.requestDate || '—';
+        const txt = p.notes || '—';
+        return `${kind} | التاريخ: ${dt} | البيان: ${txt}`;
+      }
       if (doc.docType === 'PAYMENT_VOUCHER' || doc.docType === 'RECEIPT_VOUCHER') {
         return fmtMoney(t.amount || 0);
       }
@@ -2550,7 +2659,7 @@
       body.innerHTML = docs.map(d => `
         <tr>
           <td><strong>${d.docCode}</strong></td>
-          <td>${DOC_TYPE_LABELS[d.docType] || d.docType}</td>
+          <td>${(d.payload && d.payload.requestKind) || DOC_TYPE_LABELS[d.docType] || d.docType}</td>
           <td>${d.title}</td>
           <td>${DEPT_LABELS[d.department] || d.department}</td>
           <td>${d.createdByName}</td>
@@ -2586,7 +2695,7 @@
       body.innerHTML = filtered.map(d => `
         <tr>
           <td><strong>${d.docCode}</strong></td>
-          <td>${DOC_TYPE_LABELS[d.docType] || d.docType}</td>
+          <td>${(d.payload && d.payload.requestKind) || DOC_TYPE_LABELS[d.docType] || d.docType}</td>
           <td>${d.title}</td>
           <td>${DEPT_LABELS[d.department] || d.department}</td>
           <td>${d.createdByName}</td>
@@ -2662,7 +2771,7 @@
         <div class="section-head">
           <div>
             <h2 class="card-title" style="margin:0">${doc.title} (${doc.docCode})</h2>
-            <p class="card-sub" style="margin:0">${DOC_TYPE_LABELS[doc.docType] || doc.docType} • القسم: ${DEPT_LABELS[doc.department] || doc.department}</p>
+            <p class="card-sub" style="margin:0">${(doc.payload && doc.payload.requestKind) || DOC_TYPE_LABELS[doc.docType] || doc.docType} • القسم: ${DEPT_LABELS[doc.department] || doc.department}</p>
           </div>
           <span class="badge b-${doc.status}">${STATUS_LABELS[doc.status] || doc.status}</span>
         </div>

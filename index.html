@@ -3,1040 +3,720 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cairo Café — نظام DMS والجزاءات والحوافز (UZS)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Cairo Café — نظام إدارة المستندات والجزاءات والحوافز (UZS)</title>
   <style>
     :root {
-      --bg: #f3f6fb;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --primary: #1d4ed8;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #17202a;
+      --muted: #5d6d7e;
+      --primary: #1b4f72;
       --primary-ink: #ffffff;
-      --primary-soft: #eff6ff;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --info: #0369a1;
-      --info-soft: #e0f2fe;
-      --radius: 14px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --accent: #b9770e;
+      --ok: #1e8449;
+      --warn: #b7950b;
+      --danger: #922b21;
+      --border: #dce3ec;
+      --radius: 10px;
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
-    }
-
-    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #1e293b, var(--primary));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-    }
-
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
-    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
-
-    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-    }
-
-    .pill.demo { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
-    .pill.live { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
-
-    button, input, select, textarea { font-family: inherit; }
-
-    .btn {
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.15s ease;
-    }
-
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: var(--primary-ink); }
-    .btn-primary:hover:not(:disabled) { background: #1e40af; }
-    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
-    .btn-outline:hover:not(:disabled) { background: var(--surface-2); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warn { background: var(--warn); color: #fff; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12.5px; font-weight: 700; color: #334155; }
-
-    .control {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #fff;
-      font-size: 13.5px;
-      color: var(--ink);
-    }
-
-    .control:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
-    .control[readonly],
-    .control:disabled {
-      background: #f1f5f9;
-      color: #334155;
-      border-color: #cbd5e1;
-      cursor: not-allowed;
-    }
-
-    textarea.control { min-height: 78px; resize: vertical; }
-
-    .login-wrap {
-      max-width: 980px;
-      margin: 28px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-    }
-
-    .card-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
-    .card-sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
-
-    .quick-accounts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .acc-btn {
-      text-align: right;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      cursor: pointer;
-    }
-
-    .acc-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .acc-btn strong { display: block; font-size: 13px; }
-    .acc-btn span { display: block; font-size: 11.5px; color: var(--muted); }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 250px 1fr;
-      gap: 18px;
-      padding: 18px 20px 36px;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
-
-    .sidebar {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px;
-      height: fit-content;
-      box-shadow: var(--shadow);
-    }
-
-    .user-box {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .user-box .name { font-weight: 800; font-size: 14px; }
-    .user-box .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .nav-item {
-      width: 100%;
-      text-align: right;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .nav-item:hover { background: var(--surface-2); }
-    .nav-item.active { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
-    }
-
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .section-box {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .section-head h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
-
-    .policy-text-box {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      margin-bottom: 14px;
-    }
-
-    .rule-hint-box {
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; }
-    th { background: #f1f5f9; font-weight: 800; color: #1e293b; white-space: nowrap; }
-    tr:last-child td { border-bottom: none; }
-
-    .totals-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 12px;
-      padding: 12px 14px;
-      background: #fff;
-      border: 1px dashed #94a3b8;
-      border-radius: 10px;
-      font-size: 13px;
-    }
-
-    .totals-bar strong { color: var(--primary); }
-    .pos-diff { color: var(--success); font-weight: 800; }
-    .neg-diff { color: var(--danger); font-weight: 800; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .b-PENDING { background: var(--warn-soft); color: var(--warn); }
-    .b-APPROVED { background: var(--success-soft); color: var(--success); }
-    .b-REJECTED { background: var(--danger-soft); color: var(--danger); }
-    .b-ARCHIVED { background: var(--info-soft); color: var(--info); }
-
-    .filters-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .toast-container {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 360px;
-    }
-
-    .toast {
-      background: var(--ink);
-      color: #fff;
-      padding: 11px 15px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    }
-
-    .toast.error { background: var(--danger); }
-    .toast.success { background: var(--success); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: #fff;
-      border-radius: var(--radius);
-      max-width: 780px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-    }
-
-    .print-cert-box {
-      border: 2px solid #1e293b;
-      border-radius: 12px;
-      padding: 16px;
-      background: #fff;
-      margin: 12px 0;
-    }
-
-    .print-sign-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed #cbd5e1;
-      font-size: 13px;
+      line-height: 1.55;
     }
 
     .hidden { display: none !important; }
 
+    header {
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.16);
+      margin-inline-start: 6px;
+    }
+
+    .container { max-width: 1160px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    h2, h3, h4 { margin-top: 0; color: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    label { font-size: 0.88rem; font-weight: 600; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    button.secondary { background: #e8eef5; color: var(--ink); }
+    button.accent { background: var(--accent); color: #fff; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.sm { padding: 5px 10px; font-size: 0.82rem; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    nav.tabs button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafbfd;
+    }
+
+    .stat-num { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .alert-info { background: #eaf2f8; color: #154360; border: 1px solid #aed6f1; }
+    .alert-warn { background: #fef9e7; color: #7d6608; border: 1px solid #f9e79f; }
+    .alert-err { background: #fdedec; color: #78281f; border: 1px solid #f5b7b1; }
+    .alert-ok { background: #eafaf1; color: #145a32; border: 1px solid #a9dfbf; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: right;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; font-weight: 700; }
+
+    .drive-link {
+      display: inline-block;
+      margin-top: 4px;
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow: auto;
+      padding: 18px;
+    }
+
+    .modal.wide {
+      max-width: 900px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: auto;
+    }
+
+    /* تنسيق نموذج (3) قرار إداري بتوقيع جزاء تأديبي */
+    .form3-sheet {
+      border: 2px solid #17202a;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      color: #17202a;
+      font-size: 0.88rem;
+    }
+
+    .form3-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 2px solid #17202a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form3-section-title {
+      background: #eef2f7;
+      border-right: 4px solid var(--primary);
+      padding: 6px 10px;
+      font-weight: 700;
+      margin: 12px 0 8px;
+    }
+
+    .form3-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+
+    .form3-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #fcfdff;
+    }
+
+    .form3-check-line {
+      margin: 5px 0;
+    }
+
+    .form3-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 1px dashed #64748b;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 0.83rem;
+    }
+
+    .form3-sign-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .form3-ru {
+      direction: ltr;
+      text-align: left;
+      color: #334155;
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+
     @media print {
-      .topbar, .sidebar, .no-print, .toast-container, .modal-backdrop:not(.printing) { display: none !important; }
-      body { background: #fff; }
-      .modal { box-shadow: none; max-height: none; width: 100%; max-width: 100%; }
+      body * { visibility: hidden !important; }
+      #form3PrintableArea, #form3PrintableArea * { visibility: visible !important; }
+      #form3PrintableArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        border: none;
+        padding: 10px;
+        background: #fff;
+      }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge">CC</div>
-        <div>
-          <h1>Cairo Café — نظام إدارة المستندات والعمليات والجزاءات والحوافز</h1>
-          <p>العملة المعتمدة: السوم الأوزبكي (UZS) • لائحة قانون العمل لجمهورية أوزبكستان</p>
+  <header class="no-print">
+    <div>
+      <span class="brand">Cairo Café — DMS</span>
+      <span id="connBadge" class="badge">جاري التهيئة...</span>
+      <span id="userBadge" class="badge hidden"></span>
+    </div>
+    <div>
+      <button id="openConnModalBtn" class="secondary">إعدادات الربط (Apps Script)</button>
+      <button id="logoutBtn" class="danger hidden">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <div class="container no-print">
+    <div id="globalNotice" class="hidden"></div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <section id="loginSection" class="card" style="max-width: 460px; margin: 24px auto;">
+      <h2>تسجيل الدخول</h2>
+      <p class="muted">أدخل بيانات حسابك للوصول إلى المستندات والعمليات والجزاءات.</p>
+      <div class="field">
+        <label for="loginUsername">اسم المستخدم</label>
+        <input id="loginUsername" type="text" placeholder="مثال: owner" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" type="password" placeholder="••••" autocomplete="current-password" />
+      </div>
+      <button id="loginSubmitBtn" style="width: 100%;">دخول</button>
+    </section>
+
+    <!-- التطبيق الرئيسي بعد الدخول -->
+    <section id="appSection" class="hidden">
+      <nav class="tabs" id="mainTabs">
+        <button data-tab="dashboard" class="active">لوحة المعلومات</button>
+        <button data-tab="docs">المستندات والنماذج</button>
+        <button data-tab="createDoc">إنشاء مستند جديد</button>
+        <button data-tab="disciplinary">الجزاءات والمخالفات</button>
+        <button data-tab="incentives" id="incentivesTabBtn">الحوافز الشهرية</button>
+        <button data-tab="users" id="usersTabBtn" class="hidden">المستخدمون والمجموعات</button>
+        <button data-tab="audit" id="auditTabBtn">سجل التدقيق</button>
+      </nav>
+
+      <!-- 1) لوحة المعلومات -->
+      <div id="tab-dashboard" class="tab-panel card">
+        <h3>ملخص النشاط</h3>
+        <div class="stats" id="statsGrid"></div>
+        <h3 style="margin-top: 18px;">أحدث المستندات الظاهرة لك</h3>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th>العنوان</th>
+                <th>النوع</th>
+                <th>القسم</th>
+                <th>الحالة</th>
+                <th>المرفق (Google Drive)</th>
+              </tr>
+            </thead>
+            <tbody id="recentDocsBody"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <span id="modePill" class="pill demo">الوضع التجريبي (Demo Mode)</span>
-        <button class="btn btn-outline btn-sm" type="button" onclick="openSettingsModal()">إعدادات الربط (Apps Script)</button>
-        <button id="logoutBtn" class="btn btn-danger btn-sm hidden" type="button" onclick="logout()">تسجيل خروج</button>
-      </div>
-    </header>
-
-    <!-- Login View -->
-    <section id="loginView" class="login-wrap">
-      <div class="card">
-        <h2 class="card-title">تسجيل الدخول إلى نظام Cairo Café</h2>
-        <p class="card-sub">أدخل بيانات الحساب لعرض النماذج والصلاحيات المخصصة لمجموعتك.</p>
-
-        <form id="loginForm" onsubmit="submitLogin(event)">
-          <div class="field" style="margin-bottom: 12px;">
-            <label for="loginUsername">اسم المستخدم</label>
-            <input id="loginUsername" class="control" type="text" required placeholder="مثال: owner أو bar_inv أو cashier1" />
+      <!-- 2) قائمة المستندات -->
+      <div id="tab-docs" class="tab-panel card hidden">
+        <h3>سجل المستندات والنماذج</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="filterDocType">نوع المستند</label>
+            <select id="filterDocType">
+              <option value="ALL">الكل</option>
+              <option value="SICK_LEAVE">إجازة مرضية</option>
+              <option value="PERMISSION">إذن خروج/تأخير</option>
+              <option value="ADMIN_REQUEST">طلب إداري عام</option>
+              <option value="POLICY_ACK">إقرار اللائحة</option>
+              <option value="INV_RECEIVE">استلام مواد</option>
+              <option value="INV_COUNT">جرد مواد</option>
+              <option value="INV_REQUEST">طلب مواد</option>
+              <option value="FAULT_REPORT">تبليغ عن عطل</option>
+              <option value="DAILY_CLOSING">إغلاق جردية يومي</option>
+              <option value="PAYMENT_VOUCHER">سند صرف</option>
+              <option value="RECEIPT_VOUCHER">سند قبض</option>
+              <option value="CUSTODY_SETTLEMENT">تسوية عهدة</option>
+            </select>
           </div>
-          <div class="field" style="margin-bottom: 16px;">
-            <label for="loginPassword">كلمة المرور</label>
-            <input id="loginPassword" class="control" type="password" required placeholder="••••••••" />
+          <div class="field">
+            <label for="filterStatus">الحالة</label>
+            <select id="filterStatus">
+              <option value="ALL">الكل</option>
+              <option value="PENDING">قيد الاعتماد</option>
+              <option value="APPROVED">معتمد</option>
+              <option value="REJECTED">مرفوض</option>
+              <option value="ARCHIVED">مؤرشف</option>
+            </select>
           </div>
-          <button id="loginSubmitBtn" class="btn btn-primary" style="width: 100%;" type="submit">دخول</button>
-        </form>
+          <div class="field">
+            <label for="filterQuery">بحث</label>
+            <input id="filterQuery" type="text" placeholder="رمز المستند، العنوان، أو الاسم..." />
+          </div>
+        </div>
+        <button id="refreshDocsBtn" class="secondary" style="margin-bottom: 10px;">تحديث القائمة</button>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th>العنوان</th>
+                <th>المنشئ</th>
+                <th>القسم</th>
+                <th>الحالة</th>
+                <th>مرفق Drive</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="docsTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">حسابات تجريبية سريعة (الوضع التجريبي)</h2>
-        <p class="card-sub">كلمة المرور لجميع الحسابات التجريبية: <strong>1234</strong> — اختر دوراً لتجربة صلاحياته فوراً:</p>
+      <!-- 3) إنشاء مستند جديد + رفع مرفق على Google Drive -->
+      <div id="tab-createDoc" class="tab-panel card hidden">
+        <h3>إنشاء مستند أو نموذج جديد</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="newDocType">نوع المستند</label>
+            <select id="newDocType"></select>
+          </div>
+          <div class="field">
+            <label for="newDocDept">القسم</label>
+            <select id="newDocDept">
+              <option value="GENERAL">عام</option>
+              <option value="FLOOR">الصالة (FLOOR)</option>
+              <option value="BAR">البار (BAR)</option>
+              <option value="KITCHEN">المطبخ (KITCHEN)</option>
+              <option value="CASHIER">الكاشير (CASHIER)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newDocTitle">عنوان المستند</label>
+            <input id="newDocTitle" type="text" placeholder="مثال: إغلاق وردية المساء" />
+          </div>
+        </div>
 
-        <div class="quick-accounts">
-          <button class="acc-btn" type="button" onclick="quickLogin('owner', '1234')">
-            <strong>المالك (OWNER)</strong>
-            <span>جميع المستندات والجزاءات والحوافز والتدقيق</span>
-          </button>
-          <button class="acc-btn" type="button" onclick="quickLogin('admin', '1234')">
-            <strong>المدير (ADMIN)</strong>
-            <span>إدارة والاعتماد ومراجعة الأقسام</span>
-          </button>
-          <button class="acc-btn" type="button" onclick="quickLogin('floor1', '1234')">
-            <strong>مجموعة الصالة (FLOOR)</strong>
-            <span>نماذج إدارية + إقرار اللائحة</span>
-          </button>
-          <button class="acc-btn" type="button" onclick="quickLogin('bar_inv', '1234')">
-            <strong>بار + جرد البار (BAR + INVENTORY)</strong>
-            <span>إداري + إقرار اللائحة + استلام وجرد وطلب وعطل البار</span>
-          </button>
-          <button class="acc-btn" type="button" onclick="quickLogin('kitchen_inv', '1234')">
-            <strong>مطبخ + جرد المطبخ (KITCHEN + INVENTORY)</strong>
-            <span>إداري + إقرار اللائحة + استلام وجرد وطلب وعطل المطبخ</span>
-          </button>
-          <button class="acc-btn" type="button" onclick="quickLogin('cashier1', '1234')">
-            <strong>الكاشير (CASHIER)</strong>
-            <span>إداري + إقرار اللائحة + إغلاق جردية + صرف + قبض + تسوية عهدة</span>
-          </button>
+        <div class="grid">
+          <div class="field">
+            <label for="newDocAmount">المبلغ (UZS إن وجد)</label>
+            <input id="newDocAmount" type="number" step="0.01" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="docAttachmentInput">إرفاق ملف / صورة (يُرفع إلى Google Drive)</label>
+            <input id="docAttachmentInput" type="file" />
+          </div>
+        </div>
+
+        <div id="uploadedDrivePreview" class="alert alert-ok hidden"></div>
+
+        <div class="field">
+          <label for="newDocNotes">التفاصيل / الملاحظات</label>
+          <textarea id="newDocNotes" placeholder="اكتب تفاصيل الطلب أو النموذج..."></textarea>
+        </div>
+
+        <div id="policyAckFields" class="card hidden" style="background:#fafbfd;">
+          <h4>بيانات إقرار العلم والموافقة على اللائحة</h4>
+          <div class="grid">
+            <div class="field">
+              <label for="ackEmpName">اسم الموظف الكامل</label>
+              <input id="ackEmpName" type="text" />
+            </div>
+            <div class="field">
+              <label for="ackJobTitle">المسمى الوظيفي</label>
+              <input id="ackJobTitle" type="text" />
+            </div>
+            <div class="field">
+              <label for="ackDate">تاريخ الإقرار</label>
+              <input id="ackDate" type="date" />
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input id="ackAgreed" type="checkbox" />
+            <label for="ackAgreed" style="margin:0;">أقر بعلمي وموافقتي الكاملة على بنود لائحة Cairo Café الداخلية.</label>
+          </div>
+        </div>
+
+        <button id="submitDocBtn">حفظ وإرسال المستند</button>
+      </div>
+
+      <!-- 4) الجزاءات والمخالفات + نموذج (3) وطباعته -->
+      <div id="tab-disciplinary" class="tab-panel card hidden">
+        <h3>المخالفات والجزاءات التأديبية (UZS)</h3>
+
+        <div id="disciplinaryFormBox" class="card" style="background:#fafbfd;">
+          <h4>إصدار قرار جزاء تأديبي جديد</h4>
+          <div class="grid">
+            <div class="field">
+              <label for="discEmployeeSelect">الموظف</label>
+              <select id="discEmployeeSelect"></select>
+            </div>
+            <div class="field">
+              <label for="discViolationSelect">المخالفة من اللائحة</label>
+              <select id="discViolationSelect"></select>
+            </div>
+            <div class="field">
+              <label for="discOccurrence">رقم التكرار</label>
+              <select id="discOccurrence">
+                <option value="1">التكرار (1) — المرة الأولى</option>
+                <option value="2">التكرار (2) — المرة الثانية</option>
+                <option value="3">التكرار (3) — المرة الثالثة فأكثر</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="tierRuleBanner" class="alert alert-info"></div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="discPenaltyType">نوع الجزاء</label>
+              <select id="discPenaltyType">
+                <option value="WARNING">إنذار كتابي (WARNING)</option>
+                <option value="FINE">غرامة مالية (FINE)</option>
+                <option value="TERMINATION">إنهاء عقد (TERMINATION)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="discFinePct">نسبة الغرامة (%) من متوسط الأجر الشهري</label>
+              <input id="discFinePct" type="number" step="0.5" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="discDamageUzs">تعويض الضرر أو العجز المادي (UZS)</label>
+              <input id="discDamageUzs" type="number" step="1" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="discIncidentDate">تاريخ وقوع المخالفة</label>
+              <input id="discIncidentDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="discDiscoveryDate">تاريخ اكتشاف المخالفة</label>
+              <input id="discDiscoveryDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="discDecisionDate">تاريخ صدور القرار</label>
+              <input id="discDecisionDate" type="date" />
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input id="discWrittenExpl" type="checkbox" checked />
+            <label for="discWrittenExpl" style="margin:0;">تم طلب / استلام إفادة كتابية من الموظف (المادة 313)</label>
+          </div>
+          <div class="checkbox-row">
+            <input id="discTwoWitnesses" type="checkbox" />
+            <label for="discTwoWitnesses" style="margin:0;">محضر امتناع/توثيق بحضور شاهدين عند عدم تقديم إفادة</label>
+          </div>
+          <div class="checkbox-row">
+            <input id="discAckFullFine" type="checkbox" />
+            <label for="discAckFullFine" style="margin:0;"><strong>إقرار الموظف بدفع الغرامة كاملة</strong> (في حال المخالفة الجسيمة أو الإقرار الصريح)</label>
+          </div>
+
+          <button id="createDiscBtn" class="accent" style="margin-top: 8px;">اعتماد وتسجيل القرار التأديبي</button>
+        </div>
+
+        <h4>سجل القرارات التأديبية (نموذج 3)</h4>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th>الموظف</th>
+                <th>المخالفة والتكرار</th>
+                <th>الجزاء / الغرامة (UZS)</th>
+                <th>تعويض العجز (UZS)</th>
+                <th>الحالة</th>
+                <th>نموذج (3)</th>
+              </tr>
+            </thead>
+            <tbody id="discTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5) الحوافز الشهرية -->
+      <div id="tab-incentives" class="tab-panel card hidden">
+        <h3>احتساب الحوافز الشهرية (UZS)</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="incMonthKey">الشهر (YYYY-MM)</label>
+            <input id="incMonthKey" type="text" value="2026-12" />
+          </div>
+          <div class="field">
+            <label for="incTarget">الهدف الشهري للمبيعات (UZS)</label>
+            <input id="incTarget" type="number" value="500000000" />
+          </div>
+          <div class="field">
+            <label for="incActual">المبيعات الفعلية (UZS)</label>
+            <input id="incActual" type="number" value="560000000" />
+          </div>
+          <div class="field">
+            <label for="incRate">نسبة مجمع الحوافز من الفائض (%)</label>
+            <input id="incRate" type="number" step="0.5" value="2" />
+          </div>
+        </div>
+        <button id="calcIncentivesBtn">احتساب وتوزيع الحوافز</button>
+        <div id="incentivesResult" style="margin-top: 14px;"></div>
+      </div>
+
+      <!-- 6) المستخدمون والمجموعات (ظاهر للمالك OWNER فقط وليس لـ ADMIN) -->
+      <div id="tab-users" class="tab-panel card hidden">
+        <h3>إدارة المستخدمين والمجموعات (خاص بالمالك OWNER)</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="usrName">الاسم الكامل</label>
+            <input id="usrName" type="text" placeholder="الاسم الكامل" />
+          </div>
+          <div class="field">
+            <label for="usrUsername">اسم المستخدم</label>
+            <input id="usrUsername" type="text" placeholder="username" />
+          </div>
+          <div class="field">
+            <label for="usrPassword">كلمة المرور (اتركها فارغة عند التعديل للإبقاء)</label>
+            <input id="usrPassword" type="password" placeholder="••••" />
+          </div>
+          <div class="field">
+            <label for="usrPrimaryGroup">المجموعة الأساسية</label>
+            <select id="usrPrimaryGroup">
+              <option value="OWNER">OWNER (المالك)</option>
+              <option value="ADMIN">ADMIN (المدير)</option>
+              <option value="FLOOR">FLOOR (الصالة)</option>
+              <option value="BAR">BAR (البار)</option>
+              <option value="KITCHEN">KITCHEN (المطبخ)</option>
+              <option value="CASHIER">CASHIER (الكاشير)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="usrExtraGroups">مجموعات إضافية (مفصولة بفاصلة مثل INVENTORY)</label>
+            <input id="usrExtraGroups" type="text" placeholder="INVENTORY" />
+          </div>
+          <div class="field">
+            <label for="usrInvScope">نطاق الجرد</label>
+            <select id="usrInvScope">
+              <option value="NONE">NONE</option>
+              <option value="BAR">BAR</option>
+              <option value="KITCHEN">KITCHEN</option>
+              <option value="ALL">ALL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="usrSalary">متوسط الراتب الشهري (UZS)</label>
+            <input id="usrSalary" type="number" value="4500000" />
+          </div>
+        </div>
+        <button id="saveUserBtn">حفظ / تحديث المستخدم</button>
+
+        <h4 style="margin-top: 18px;">قائمة المستخدمين الحالية</h4>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th>الاسم</th>
+                <th>اسم المستخدم</th>
+                <th>المجموعات</th>
+                <th>نطاق الجرد</th>
+                <th>الراتب (UZS)</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7) سجل التدقيق -->
+      <div id="tab-audit" class="tab-panel card hidden">
+        <h3>سجل التدقيق (Audit Log)</h3>
+        <button id="refreshAuditBtn" class="secondary" style="margin-bottom: 10px;">تحديث السجل</button>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>المنفّذ</th>
+                <th>الإجراء</th>
+                <th>الهدف</th>
+                <th>التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
-
-    <!-- Main App View -->
-    <section id="appView" class="main-grid hidden">
-      <aside class="sidebar">
-        <div class="user-box">
-          <div id="sidebarUserName" class="name">—</div>
-          <div id="sidebarUserGroups" class="meta">—</div>
-          <div id="sidebarUserScope" class="meta">—</div>
-        </div>
-
-        <nav class="nav-list">
-          <button class="nav-item active" data-tab="dashboard" type="button" onclick="switchTab('dashboard')">
-            <span>لوحة المتابعة</span>
-          </button>
-          <button class="nav-item" data-tab="create" type="button" onclick="switchTab('create')">
-            <span>إنشاء مستند / نموذج</span>
-          </button>
-          <button class="nav-item" data-tab="documents" type="button" onclick="switchTab('documents')">
-            <span>سجل المستندات</span>
-          </button>
-          <button id="navDisciplinaryBtn" class="nav-item hidden" data-tab="disciplinary" type="button" onclick="switchTab('disciplinary')">
-            <span>الجزاءات والمخالفات</span>
-          </button>
-          <button id="navIncentivesBtn" class="nav-item hidden" data-tab="incentives" type="button" onclick="switchTab('incentives')">
-            <span>الحوافز الشهرية</span>
-          </button>
-          <button id="navUsersBtn" class="nav-item hidden" data-tab="users" type="button" onclick="switchTab('users')">
-            <span>المستخدمون والمجموعات</span>
-          </button>
-          <button id="navAuditBtn" class="nav-item hidden" data-tab="audit" type="button" onclick="switchTab('audit')">
-            <span>سجل التدقيق (AUDIT)</span>
-          </button>
-        </nav>
-      </aside>
-
-      <main>
-        <!-- Dashboard Tab -->
-        <section id="tab-dashboard">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">إجمالي المستندات المتاحة لك</div>
-              <div id="statTotal" class="stat-val">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">قيد الاعتماد</div>
-              <div id="statPending" class="stat-val" style="color: var(--warn);">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">معتمدة</div>
-              <div id="statApproved" class="stat-val" style="color: var(--success);">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">مؤرشفة</div>
-              <div id="statArchived" class="stat-val" style="color: var(--info);">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">جزاءات تأديبية سارية</div>
-              <div id="statActiveDisc" class="stat-val" style="color: var(--danger);">0</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="section-head">
-              <div>
-                <h2 class="card-title">أحدث المستندات ضمن صلاحياتك</h2>
-                <p class="card-sub" style="margin: 0;">عرض سريع لآخر الحركات والطلبات المسجلة.</p>
-              </div>
-              <button class="btn btn-primary btn-sm" type="button" onclick="switchTab('create')">+ إنشاء مستند جديد</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>رقم القيد</th>
-                    <th>النوع</th>
-                    <th>العنوان</th>
-                    <th>القسم</th>
-                    <th>المنشئ</th>
-                    <th>الحالة</th>
-                    <th>إجراء</th>
-                  </tr>
-                </thead>
-                <tbody id="recentDocsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Create Document Tab -->
-        <section id="tab-create" class="hidden">
-          <div class="card">
-            <h2 class="card-title">إنشاء مستند أو نموذج جديد</h2>
-            <p class="card-sub">يُحدَّد القسم تلقائياً وفق صلاحيتك، ويُصاغ عنوان المستند تلقائياً، وتتوافق حقول النموذج مع نوع الطلب.</p>
-
-            <form id="createDocForm" onsubmit="submitCreateDocument(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="docTypeSelect">نوع المستند / النموذج</label>
-                  <select id="docTypeSelect" class="control" onchange="onDocFormContextChange()"></select>
-                </div>
-
-                <div class="field">
-                  <label for="docDepartmentSelect">القسم (تلقائي حسب الصلاحية - قراءة فقط)</label>
-                  <select id="docDepartmentSelect" class="control" disabled aria-readonly="true">
-                    <option value="FLOOR">الصالة (FLOOR)</option>
-                    <option value="BAR">البار (BAR)</option>
-                    <option value="KITCHEN">المطبخ (KITCHEN)</option>
-                    <option value="CASHIER">الكاشير / النقدية (CASHIER)</option>
-                    <option value="ADMIN">الإدارة (ADMIN)</option>
-                    <option value="ALL">جميع الأقسام (ALL)</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label for="docTitleInput">عنوان المستند / ملخص الطلب (تلقائي - قراءة فقط)</label>
-                  <input id="docTitleInput" class="control" type="text" readonly required />
-                </div>
-
-                <div class="field">
-                  <label for="docAttachmentInput">مرفق (فاتورة / صورة / ملف اختياري)</label>
-                  <input id="docAttachmentInput" class="control" type="file" />
-                </div>
-              </div>
-
-              <div id="dynamicFieldsContainer"></div>
-
-              <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
-                <button class="btn btn-outline" type="button" onclick="onDocFormContextChange()">إعادة ضبط الحقول</button>
-                <button id="submitDocBtn" class="btn btn-primary" type="submit">حفظ وإرسال المستند</button>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        <!-- Documents List Tab -->
-        <section id="tab-documents" class="hidden">
-          <div class="card">
-            <div class="section-head">
-              <div>
-                <h2 class="card-title">سجل المستندات والنماذج</h2>
-                <p class="card-sub" style="margin: 0;">تظهر المستندات وفق قواعد الإظهار الخاصة بمجموعتك ونطاق مسؤوليتك.</p>
-              </div>
-              <button class="btn btn-outline btn-sm" type="button" onclick="refreshAllData()">تحديث القائمة</button>
-            </div>
-
-            <div class="filters-bar">
-              <input id="filterQuery" class="control" type="text" placeholder="بحث برقم القيد أو العنوان أو الاسم..." oninput="renderDocumentsTable()" />
-              <select id="filterType" class="control" onchange="renderDocumentsTable()">
-                <option value="ALL">كل الأنواع</option>
-              </select>
-              <select id="filterStatus" class="control" onchange="renderDocumentsTable()">
-                <option value="ALL">كل الحالات</option>
-                <option value="PENDING">قيد الاعتماد (PENDING)</option>
-                <option value="APPROVED">معتمد (APPROVED)</option>
-                <option value="REJECTED">مرفوض (REJECTED)</option>
-                <option value="ARCHIVED">مؤرشف (ARCHIVED)</option>
-              </select>
-              <select id="filterDept" class="control" onchange="renderDocumentsTable()">
-                <option value="ALL">كل الأقسام</option>
-                <option value="FLOOR">الصالة</option>
-                <option value="BAR">البار</option>
-                <option value="KITCHEN">المطبخ</option>
-                <option value="CASHIER">الكاشير</option>
-                <option value="ADMIN">الإدارة</option>
-              </select>
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>رقم القيد</th>
-                    <th>النوع</th>
-                    <th>العنوان</th>
-                    <th>القسم</th>
-                    <th>المنشئ</th>
-                    <th>الإجمالي / الملخص</th>
-                    <th>الحالة</th>
-                    <th>إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="documentsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Disciplinary Tab -->
-        <section id="tab-disciplinary" class="hidden">
-          <div id="disciplinaryFormCard" class="card" style="margin-bottom: 16px;">
-            <h2 class="card-title">إصدار قرار جزاء / مخالفة وفق لائحة Cairo Café (UZS)</h2>
-            <p class="card-sub">يطبق النظام قواعد الإفادة الكتابية/الشاهدين، سقف الغرامة (30%/50%)، المدد القانونية، وسقف الاستقطاع الشهري (50%).</p>
-
-            <form id="disciplinaryForm" onsubmit="submitDisciplinary(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="discEmployeeSelect">الموظف</label>
-                  <select id="discEmployeeSelect" class="control" required></select>
-                </div>
-                <div class="field">
-                  <label for="discViolationCode">المخالفة المعتمدة من اللائحة</label>
-                  <select id="discViolationCode" class="control" onchange="applySelectedViolationRule()"></select>
-                </div>
-                <div class="field">
-                  <label for="discOccurrenceCount">عدد مرات التكرار</label>
-                  <select id="discOccurrenceCount" class="control" onchange="applySelectedViolationRule()">
-                    <option value="1">المرة الأولى (1)</option>
-                    <option value="2">المرة الثانية (2)</option>
-                    <option value="3">المرة الثالثة فأكثر (3+)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="discViolationLabel">وصف المخالفة / التفاصيل</label>
-                  <input id="discViolationLabel" class="control" type="text" required placeholder="يُملأ تلقائياً أو يكتب يدوياً" />
-                </div>
-                <div class="field">
-                  <label for="discCategory">المحور</label>
-                  <select id="discCategory" class="control">
-                    <option value="المواعيد والانضباط">المواعيد والانضباط</option>
-                    <option value="النظافة والسلامة">النظافة والسلامة</option>
-                    <option value="التشغيل والعملاء">التشغيل والعملاء</option>
-                    <option value="العجز المالي">العجز المالي</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="discPenaltyType">نوع الجزاء</label>
-                  <select id="discPenaltyType" class="control">
-                    <option value="WARNING">إنذار كتابي (WARNING)</option>
-                    <option value="FINE">غرامة مالية (FINE)</option>
-                    <option value="TERMINATION">إنهاء عقد العمل (TERMINATION)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="discFinePct">نسبة الغرامة من الأجر الشهري (%)</label>
-                  <input id="discFinePct" class="control" type="number" step="0.1" min="0" max="50" value="0" />
-                </div>
-                <div class="field">
-                  <label for="discDamageUzs">تعويض ضرر / عجز مادي مستقل (UZS)</label>
-                  <input id="discDamageUzs" class="control" type="number" step="100" min="0" value="0" />
-                </div>
-                <div class="field">
-                  <label for="discIncidentDate">تاريخ وقوع المخالفة</label>
-                  <input id="discIncidentDate" class="control" type="date" required />
-                </div>
-                <div class="field">
-                  <label for="discDiscoveryDate">تاريخ اكتشاف المخالفة</label>
-                  <input id="discDiscoveryDate" class="control" type="date" required />
-                </div>
-                <div class="field">
-                  <label for="discDecisionDate">تاريخ إصدار القرار</label>
-                  <input id="discDecisionDate" class="control" type="date" required />
-                </div>
-              </div>
-
-              <div id="discRuleHint" class="rule-hint-box">اختر مخالفة وعدد مرات التكرار لعرض حكم اللائحة المقترح.</div>
-
-              <div class="form-grid">
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;">
-                  <input id="discGross" type="checkbox" />
-                  <span>مخالفة جسيمة منصوص عليها في اللائحة (سقف الغرامة حتى 50%)</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;">
-                  <input id="discExplanation" type="checkbox" checked />
-                  <span>تم طلب/تقديم إفادة كتابية من الموظف (المادة 313)</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;">
-                  <input id="discWitnesses" type="checkbox" />
-                  <span>محضر شاهدين عند رفض الإفادة الكتابية (المادة 313)</span>
-                </label>
-              </div>
-
-              <button class="btn btn-primary" type="submit">تسجيل القرار التأديبي</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">سجل القرارات التأديبية</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>رقم القرار</th>
-                    <th>الموظف</th>
-                    <th>المخالفة</th>
-                    <th>الجزاء</th>
-                    <th>الغرامة (UZS)</th>
-                    <th>تعويض العجز (UZS)</th>
-                    <th>سارٍ حتى</th>
-                    <th>إجراء</th>
-                  </tr>
-                </thead>
-                <tbody id="disciplinaryTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Incentives Tab -->
-        <section id="tab-incentives" class="hidden">
-          <div class="card">
-            <h2 class="card-title">حساب الحوافز الشهرية وحافز المبيعات الجماعي (Target Bonus - UZS)</h2>
-            <p class="card-sub">عند تحقيق 100% من مستهدف المبيعات الشهري، يوزع البونص (30% للمدير، 25% للمطبخ، 45% بالتساوي على البار والصالة والكاشير) للمستوفين لشرط 75 درجة وعدم وجود جزاء سارٍ.</p>
-
-            <form id="incentivesForm" onsubmit="submitCalculateIncentives(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="incMonthKey">الشهر (YYYY-MM)</label>
-                  <input id="incMonthKey" class="control" type="month" required />
-                </div>
-                <div class="field">
-                  <label for="incTargetUzs">مستهدف المبيعات الشهري (UZS)</label>
-                  <input id="incTargetUzs" class="control" type="number" step="1000" min="0" value="150000000" required />
-                </div>
-                <div class="field">
-                  <label for="incActualUzs">المبيعات الفعلية المحققة (UZS)</label>
-                  <input id="incActualUzs" class="control" type="number" step="1000" min="0" value="180000000" required />
-                </div>
-                <div class="field">
-                  <label for="incRatePct">نسبة البونص من صافي الزيادة (% 1 - 2)</label>
-                  <input id="incRatePct" class="control" type="number" step="0.1" min="0" max="10" value="2" required />
-                </div>
-              </div>
-              <button class="btn btn-primary" type="submit">احتساب وتوزيع الحوافز</button>
-            </form>
-
-            <div id="incentivesResultBox" class="hidden" style="margin-top: 18px;">
-              <div id="incentivesSummaryBar" class="totals-bar" style="margin-bottom: 12px;"></div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>الموظف</th>
-                      <th>المجموعات</th>
-                      <th>التقييم الشهري</th>
-                      <th>الشريحة</th>
-                      <th>جزاء سارٍ؟</th>
-                      <th>مستحق للبونص؟</th>
-                      <th>حافز المبيعات (UZS)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="incentivesTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Users Management Tab -->
-        <section id="tab-users" class="hidden">
-          <div class="card" style="margin-bottom: 16px;">
-            <h2 class="card-title">إضافة أو تحديث مستخدم وصلاحياته</h2>
-            <p class="card-sub">يمكن إضافة موظف من البار أو المطبخ إلى مجموعة الجرد (INVENTORY) وتحديد القسم المسؤول عنه ومتوسط الأجر الشهري (UZS).</p>
-
-            <form id="userForm" onsubmit="submitUpsertUser(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="uName">الاسم الكامل</label>
-                  <input id="uName" class="control" type="text" required placeholder="مثال: جاسم - مطبخ وجرد المطبخ" />
-                </div>
-                <div class="field">
-                  <label for="uUsername">اسم المستخدم</label>
-                  <input id="uUsername" class="control" type="text" required placeholder="مثال: kitchen_inv2" />
-                </div>
-                <div class="field">
-                  <label for="uPassword">كلمة المرور (اتركها فارغة عند التعديل للإبقاء)</label>
-                  <input id="uPassword" class="control" type="password" placeholder="1234" />
-                </div>
-                <div class="field">
-                  <label for="uPrimaryGroup">المجموعة الأساسية</label>
-                  <select id="uPrimaryGroup" class="control">
-                    <option value="FLOOR">مجموعة الصالة (FLOOR)</option>
-                    <option value="BAR">مجموعة البار (BAR)</option>
-                    <option value="KITCHEN">مجموعة المطبخ (KITCHEN)</option>
-                    <option value="CASHIER">الكاشير (CASHIER)</option>
-                    <option value="ADMIN">المدير (ADMIN)</option>
-                    <option value="OWNER">المالك (OWNER)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="uExtraInventory">إضافة لمجموعة الجرد (INVENTORY)</label>
-                  <select id="uExtraInventory" class="control">
-                    <option value="NO">لا</option>
-                    <option value="YES">نعم - مكلّف بالجرد والاستلام</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="uInvScope">نطاق القسم في الجرد</label>
-                  <select id="uInvScope" class="control">
-                    <option value="NONE">بدون نطاق جرد (NONE)</option>
-                    <option value="BAR">البار فقط (BAR)</option>
-                    <option value="KITCHEN">المطبخ فقط (KITCHEN)</option>
-                    <option value="ALL">جميع الأقسام (ALL)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="uSalary">متوسط الأجر الشهري (UZS)</label>
-                  <input id="uSalary" class="control" type="number" step="1000" min="0" value="4500000" />
-                </div>
-              </div>
-              <button class="btn btn-primary" type="submit">حفظ المستخدم</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">قائمة المستخدمين الحالية</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الاسم</th>
-                    <th>اسم المستخدم</th>
-                    <th>المجموعات</th>
-                    <th>نطاق الجرد</th>
-                    <th>متوسط الأجر (UZS)</th>
-                    <th>الحالة</th>
-                  </tr>
-                </thead>
-                <tbody id="usersTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Audit Tab -->
-        <section id="tab-audit" class="hidden">
-          <div class="card">
-            <div class="section-head">
-              <div>
-                <h2 class="card-title">سجل التدقيق (AUDIT LOG)</h2>
-                <p class="card-sub" style="margin: 0;">توثيق كافة عمليات الدخول والإنشاء والاعتماد والجزاءات والحوافز.</p>
-              </div>
-              <button class="btn btn-outline btn-sm" type="button" onclick="loadAuditLogs()">تحديث السجل</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الوقت</th>
-                    <th>المنفّذ</th>
-                    <th>المجموعات</th>
-                    <th>العملية</th>
-                    <th>الهدف / القيد</th>
-                    <th>التفاصيل</th>
-                  </tr>
-                </thead>
-                <tbody id="auditTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-    </section>
   </div>
 
-  <div id="docModal" class="modal-backdrop" onclick="if(event.target===this) closeDocModal()">
-    <div id="docModalContent" class="modal"></div>
-  </div>
-
-  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+  <!-- نافذة إعدادات الربط -->
+  <div id="connModal" class="modal-backdrop hidden no-print">
     <div class="modal">
-      <h2 class="card-title">إعدادات الاتصال بـ Google Apps Script</h2>
-      <p class="card-sub">إذا تركت الرابط فارغاً أو فعّلت الوضع التجريبي، سيعمل النظام محلياً ببيانات تجريبية كاملة.</p>
-
-      <div class="field" style="margin-bottom: 12px;">
-        <label for="gasUrlInput">رابط Web App (Google Apps Script)</label>
-        <input id="gasUrlInput" class="control" type="url" placeholder="https://script.google.com/macros/s/AKfycbyShQkBEV87BsusVbUdwlN1BXhYB9CAjSS2t3yenc5dYMj5VijDDLQlnQV5CXUPQiPUlw/exec" />
+      <h3>إعدادات الاتصال بـ Google Apps Script</h3>
+      <div class="field">
+        <label for="cfgWebAppUrl">رابط Web App (ينتهي بـ /exec)</label>
+        <input id="cfgWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycbzhke9HsKJ_z4899KK-t3MtaFOZQYPABXT48GQlX2AVKhKbwbUI32VCdccV0f9ehoCpoA/exec" />
       </div>
-
-      <div class="field" style="margin-bottom: 16px;">
-        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-          <input id="forceDemoCheckbox" type="checkbox" />
-          <span>العمل بالوضع التجريبي المحلي (Demo Mode) دون إرسال طلبات للخادم</span>
-        </label>
+      <div class="checkbox-row">
+        <input id="cfgDemoMode" type="checkbox" />
+        <label for="cfgDemoMode" style="margin:0;">العمل بالوضع التجريبي المحلي (Demo Mode بدون اتصال بالخادم)</label>
       </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 10px;">
-        <button class="btn btn-outline" type="button" onclick="closeSettingsModal()">إلغاء</button>
-        <button class="btn btn-primary" type="button" onclick="saveSettings()">حفظ الإعدادات</button>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button id="closeConnModalBtn" class="secondary">إغلاق</button>
+        <button id="saveConnBtn">حفظ الإعدادات</button>
       </div>
     </div>
   </div>
 
-  <div id="toastContainer" class="toast-container"></div>
+  <!-- نافذة تفاصيل المستند والمرفق -->
+  <div id="docModal" class="modal-backdrop hidden no-print">
+    <div class="modal" id="docModalContent"></div>
+  </div>
+
+  <!-- نافذة معاينة وطباعة نموذج (3) قرار إداري بتوقيع جزاء تأديبي -->
+  <div id="form3Modal" class="modal-backdrop hidden">
+    <div class="modal wide" id="form3PrintableArea"></div>
+  </div>
 
   <script>
-    const CURRENCY = 'UZS';
-
-    // مفاتيح الواجهة تشمل خيارات الطلب الإداري المتوافقة (إجازة مرضية، إذن تأخير، استئذان، طلب إداري عام)
-    const FORM_TYPE_OPTIONS = [
-      { key: 'SICK_LEAVE', docType: 'SICK_LEAVE', requestKind: 'إجازة مرضية', label: 'طلب إجازة مرضية' },
-      { key: 'PERMISSION_LATE', docType: 'PERMISSION', requestKind: 'إذن تأخير', label: 'طلب إذن تأخير' },
-      { key: 'PERMISSION_LEAVE', docType: 'PERMISSION', requestKind: 'استئذان', label: 'طلب استئذان' },
-      { key: 'ADMIN_REQUEST', docType: 'ADMIN_REQUEST', requestKind: 'طلب إداري عام', label: 'طلب إداري عام' },
-      { key: 'POLICY_ACK', docType: 'POLICY_ACK', requestKind: 'إقرار اللائحة', label: 'إقرار العلم والموافقة على اللائحة' },
-      { key: 'INV_RECEIVE', docType: 'INV_RECEIVE', requestKind: 'استلام مواد', label: 'نموذج استلام مواد' },
-      { key: 'INV_COUNT', docType: 'INV_COUNT', requestKind: 'جرد مواد', label: 'نموذج جرد المواد' },
-      { key: 'INV_REQUEST', docType: 'INV_REQUEST', requestKind: 'طلب مواد', label: 'نموذج طلب مواد' },
-      { key: 'FAULT_REPORT', docType: 'FAULT_REPORT', requestKind: 'تبليغ عن عطل', label: 'نموذج تبليغ عن عطل' },
-      { key: 'DAILY_CLOSING', docType: 'DAILY_CLOSING', requestKind: 'إغلاق جردية يومي', label: 'طلب إغلاق الجردية اليومي' },
-      { key: 'PAYMENT_VOUCHER', docType: 'PAYMENT_VOUCHER', requestKind: 'سند صرف', label: 'طلب سند صرف' },
-      { key: 'RECEIPT_VOUCHER', docType: 'RECEIPT_VOUCHER', requestKind: 'سند قبض', label: 'طلب سند قبض' },
-      { key: 'CUSTODY_SETTLEMENT', docType: 'CUSTODY_SETTLEMENT', requestKind: 'تسوية عهدة', label: 'طلب تسوية عهدة' }
-    ];
-
-    const DOC_TYPE_LABELS = {
-      SICK_LEAVE: 'طلب إجازة مرضية',
-      PERMISSION: 'طلب إذن / استئذان',
-      ADMIN_REQUEST: 'طلب إداري عام',
-      POLICY_ACK: 'إقرار العلم والموافقة على اللائحة',
-      INV_RECEIVE: 'نموذج استلام مواد',
-      INV_COUNT: 'نموذج جرد المواد',
-      INV_REQUEST: 'نموذج طلب مواد',
-      FAULT_REPORT: 'نموذج تبليغ عن عطل',
-      DAILY_CLOSING: 'طلب إغلاق الجردية اليومي',
-      PAYMENT_VOUCHER: 'طلب سند صرف',
-      RECEIPT_VOUCHER: 'طلب سند قبض',
-      CUSTODY_SETTLEMENT: 'طلب تسوية عهدة'
-    };
-
-    const DEPT_LABELS = {
-      FLOOR: 'الصالة',
-      BAR: 'البار',
-      KITCHEN: 'المطبخ',
-      CASHIER: 'الكاشير',
-      ADMIN: 'الإدارة',
-      ALL: 'جميع الأقسام',
-      NONE: 'بدون نطاق جرد'
-    };
-
-    const STATUS_LABELS = {
-      PENDING: 'قيد الاعتماد',
-      APPROVED: 'معتمد',
-      REJECTED: 'مرفوض',
-      ARCHIVED: 'مؤرشف'
-    };
-
-    const PENALTY_LABELS = {
-      WARNING: 'إنذار كتابي',
-      FINE: 'غرامة مالية',
-      TERMINATION: 'إنهاء عقد العمل'
-    };
+    const STORAGE_CFG_KEY = 'CC_DMS_CONFIG_V2';
+    const STORAGE_SESSION_KEY = 'CC_DMS_SESSION_V2';
+    const STORAGE_DEMO_KEY = 'CC_DMS_DEMO_DB_V2';
 
     const DEFAULT_VIOLATIONS = [
       {
@@ -1045,20 +725,9 @@
         label: 'التأخير عن الوردية (15-30 دقيقة)',
         isGross: false,
         tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي' },
+          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي + تعويض العجز | مخالفة جسيمة (سقف الغرامة 50%) أو دفع الغرامة كاملة إن أقر الموظف' },
           2: { penaltyType: 'FINE', finePct: 10, note: 'غرامة 10%' },
           3: { penaltyType: 'FINE', finePct: 20, note: 'غرامة 20% أو إنهاء العقد' }
-        }
-      },
-      {
-        code: 'TIME_LATE_OVER_30',
-        category: 'المواعيد والانضباط',
-        label: 'التأخير أكثر من 30 دقيقة',
-        isGross: false,
-        tiers: {
-          1: { penaltyType: 'FINE', finePct: 10, note: 'غرامة 10%' },
-          2: { penaltyType: 'FINE', finePct: 25, note: 'غرامة 25%' },
-          3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل' }
         }
       },
       {
@@ -1067,108 +736,9 @@
         label: 'الغياب يوماً كاملاً دون عذر مقبول (مخالفة جسيمة - مادة 161)',
         isGross: true,
         tiers: {
-          1: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30% أو إنهاء العقد فوراً' },
+          1: { penaltyType: 'FINE', finePct: 30, note: 'إنذار كتابي + تعويض العجز | مخالفة جسيمة (سقف الغرامة 50%) أو دفع الغرامة كاملة إن أقر الموظف' },
           2: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل فوراً' },
           3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل فوراً' }
-        }
-      },
-      {
-        code: 'TIME_LEAVE_SHIFT',
-        category: 'المواعيد والانضباط',
-        label: 'ترك مكان العمل أثناء الوردية دون إذن (مخالفة جسيمة)',
-        isGross: true,
-        tiers: {
-          1: { penaltyType: 'FINE', finePct: 20, note: 'غرامة 20%' },
-          2: { penaltyType: 'FINE', finePct: 40, note: 'غرامة 40%' },
-          3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل' }
-        }
-      },
-      {
-        code: 'HYGIENE_UNIFORM',
-        category: 'النظافة والسلامة',
-        label: 'عدم الالتزام بالزي الرسمي أو النظافة الشخصية',
-        isGross: false,
-        tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي' },
-          2: { penaltyType: 'FINE', finePct: 15, note: 'غرامة 15%' },
-          3: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30%' }
-        }
-      },
-      {
-        code: 'HYGIENE_CLOSING_CLEAN',
-        category: 'النظافة والسلامة',
-        label: 'إهمال نظافة محطة العمل أو الماكينات عند الإغلاق',
-        isGross: false,
-        tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي' },
-          2: { penaltyType: 'FINE', finePct: 20, note: 'غرامة 20%' },
-          3: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30% (سقف غير الجسيمة)' }
-        }
-      },
-      {
-        code: 'HYGIENE_EXPIRED_SAFETY',
-        category: 'النظافة والسلامة',
-        label: 'تخزين مواد منتهية الصلاحية أو مخالفة السلامة الصحية (مخالفة جسيمة)',
-        isGross: true,
-        tiers: {
-          1: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30%' },
-          2: { penaltyType: 'FINE', finePct: 50, note: 'غرامة 50%' },
-          3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل فوراً' }
-        }
-      },
-      {
-        code: 'OPS_PHONE_IN_FRONT',
-        category: 'التشغيل والعملاء',
-        label: 'استخدام الهاتف الشخصي في الصالة أو البار أمام الضيوف',
-        isGross: false,
-        tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي' },
-          2: { penaltyType: 'FINE', finePct: 10, note: 'غرامة 10%' },
-          3: { penaltyType: 'FINE', finePct: 20, note: 'غرامة 20%' }
-        }
-      },
-      {
-        code: 'OPS_DISPUTE_GUESTS',
-        category: 'التشغيل والعملاء',
-        label: 'الجدال أو رفع الصوت مع زميل أو مدير أمام العملاء (مخالفة جسيمة)',
-        isGross: true,
-        tiers: {
-          1: { penaltyType: 'FINE', finePct: 15, note: 'غرامة 15%' },
-          2: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30%' },
-          3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل' }
-        }
-      },
-      {
-        code: 'OPS_ABUSE_CLIENT',
-        category: 'التشغيل والعملاء',
-        label: 'سوء التعامل أو التلفظ على عميل (مخالفة جسيمة)',
-        isGross: true,
-        tiers: {
-          1: { penaltyType: 'FINE', finePct: 25, note: 'غرامة 25%' },
-          2: { penaltyType: 'FINE', finePct: 45, note: 'غرامة 45%' },
-          3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء عقد العمل فوراً' }
-        }
-      },
-      {
-        code: 'OPS_HANDOVER_COUNT',
-        category: 'التشغيل والعملاء',
-        label: 'عدم الالتزام بمحاضر استلام وتسليم الوردية والجرد اليومي',
-        isGross: false,
-        tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي' },
-          2: { penaltyType: 'FINE', finePct: 15, note: 'غرامة 15%' },
-          3: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30%' }
-        }
-      },
-      {
-        code: 'OPS_EQUIPMENT_DAMAGE',
-        category: 'التشغيل والعملاء',
-        label: 'سوء استخدام ماكينات القهوة أو المعدات أو إتلافها بالإهمال (مواد 337-344)',
-        isGross: true,
-        tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي + تعويض الضرر' },
-          2: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30% + تعويض الضرر' },
-          3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء العقد + تعويض الضرر' }
         }
       },
       {
@@ -1177,1839 +747,902 @@
         label: 'عجز في صندوق الكاشير أو عهدة المخزون ناتج عن إهمال (مواد 161، 337-344)',
         isGross: true,
         tiers: {
-          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي + تعويض العجز' },
+          1: { penaltyType: 'WARNING', finePct: 0, note: 'إنذار كتابي + تعويض العجز | مخالفة جسيمة (سقف الغرامة 50%) أو دفع الغرامة كاملة إن أقر الموظف' },
           2: { penaltyType: 'FINE', finePct: 30, note: 'غرامة 30% + تعويض العجز' },
           3: { penaltyType: 'TERMINATION', finePct: 0, note: 'إنهاء العقد (فقدان الثقة - مادة 161) + تعويض العجز' }
         }
       }
     ];
 
-    const state = {
-      gasUrl: localStorage.getItem('CC_DMS_GAS_URL') || '',
-      forceDemo: localStorage.getItem('CC_DMS_FORCE_DEMO') === 'true',
-      token: sessionStorage.getItem('CC_DMS_TOKEN') || '',
-      user: JSON.parse(sessionStorage.getItem('CC_DMS_USER') || 'null'),
-      permissions: JSON.parse(sessionStorage.getItem('CC_DMS_PERMS') || 'null'),
-      violations: JSON.parse(sessionStorage.getItem('CC_DMS_VIOLATIONS') || 'null') || DEFAULT_VIOLATIONS,
-      documents: [],
-      users: [],
-      disciplinary: [],
-      auditLogs: [],
-      demoDb: null
+    const DOC_TYPE_LABELS = {
+      SICK_LEAVE: 'إجازة مرضية',
+      PERMISSION: 'إذن خروج/تأخير',
+      ADMIN_REQUEST: 'طلب إداري عام',
+      POLICY_ACK: 'إقرار اللائحة',
+      INV_RECEIVE: 'استلام مواد',
+      INV_COUNT: 'جرد مواد',
+      INV_REQUEST: 'طلب مواد',
+      FAULT_REPORT: 'تبليغ عن عطل',
+      DAILY_CLOSING: 'إغلاق جردية يومي',
+      PAYMENT_VOUCHER: 'سند صرف',
+      RECEIPT_VOUCHER: 'سند قبض',
+      CUSTODY_SETTLEMENT: 'تسوية عهدة'
     };
 
-    function initDemoDb() {
-      const saved = localStorage.getItem('CC_DMS_DEMO_DB_V2');
-      if (saved) {
-        state.demoDb = JSON.parse(saved);
-        return;
-      }
+    let state = {
+      config: loadConfig(),
+      session: loadSession(),
+      violations: DEFAULT_VIOLATIONS,
+      users: [],
+      documents: [],
+      disciplinary: [],
+      pendingAttachment: null
+    };
 
-      const now = new Date().toISOString();
-      const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-
-      state.demoDb = {
-        users: [
-          { userId: 'U-001', name: 'مالك النظام - Cairo Café', username: 'owner', password: '1234', primaryGroup: 'OWNER', extraGroups: [], allGroups: ['OWNER'], inventoryScope: 'ALL', avgMonthlySalary: 15000000, active: true },
-          { userId: 'U-002', name: 'مدير المقهى', username: 'admin', password: '1234', primaryGroup: 'ADMIN', extraGroups: [], allGroups: ['ADMIN'], inventoryScope: 'ALL', avgMonthlySalary: 9000000, active: true },
-          { userId: 'U-003', name: 'عزيز - ويتر الصالة', username: 'floor1', password: '1234', primaryGroup: 'FLOOR', extraGroups: [], allGroups: ['FLOOR'], inventoryScope: 'NONE', avgMonthlySalary: 4000000, active: true },
-          { userId: 'U-004', name: 'تيمور - باريستا وجرد البار', username: 'bar_inv', password: '1234', primaryGroup: 'BAR', extraGroups: ['INVENTORY'], allGroups: ['BAR', 'INVENTORY'], inventoryScope: 'BAR', avgMonthlySalary: 4800000, active: true },
-          { userId: 'U-005', name: 'سردور - شيف وجرد المطبخ', username: 'kitchen_inv', password: '1234', primaryGroup: 'KITCHEN', extraGroups: ['INVENTORY'], allGroups: ['KITCHEN', 'INVENTORY'], inventoryScope: 'KITCHEN', avgMonthlySalary: 6500000, active: true },
-          { userId: 'U-006', name: 'مدينا - كاشير الوردية', username: 'cashier1', password: '1234', primaryGroup: 'CASHIER', extraGroups: [], allGroups: ['CASHIER'], inventoryScope: 'NONE', avgMonthlySalary: 4500000, active: true }
-        ],
-        documents: [
-          {
-            docId: 'DOC-SEED-1',
-            docCode: 'CNT-2026-0001',
-            docType: 'INV_COUNT',
-            title: 'نموذج جرد المواد — البار (أسبوعي)',
-            department: 'BAR',
-            createdByUserId: 'U-004',
-            createdByName: 'تيمور - باريستا وجرد البار',
-            createdByGroup: 'BAR,INVENTORY',
-            status: 'PENDING',
-            payload: {
-              countType: 'أسبوعي',
-              notes: 'جرد ثلاجات العصائر والمشروبات',
-              rows: [
-                { itemName: 'سيروب فانيليا', unit: 'قارورة', bookQty: 12, actualQty: 11, diffQty: -1 },
-                { itemName: 'حليب طازج', unit: 'لتر', bookQty: 24, actualQty: 24, diffQty: 0 }
-              ]
-            },
-            totals: { itemsCount: 2, totalBook: 36, totalActual: 35, netVariance: -1 },
-            attachmentUrl: '',
-            attachmentName: '',
-            reviewedBy: '',
-            reviewNote: '',
-            createdAt: now,
-            updatedAt: now
-          },
-          {
-            docId: 'DOC-SEED-2',
-            docCode: 'PV-2026-0002',
-            docType: 'PAYMENT_VOUCHER',
-            title: 'طلب سند صرف — البار',
-            department: 'BAR',
-            createdByUserId: 'U-006',
-            createdByName: 'مدينا - كاشير الوردية',
-            createdByGroup: 'CASHIER',
-            status: 'APPROVED',
-            payload: {
-              expenseType: 'صيانة',
-              recipient: 'مركز صيانة المعدات',
-              notes: 'تبديل جوانات وفحص الضغط',
-              amount: 450000
-            },
-            totals: { amount: 450000 },
-            attachmentUrl: '',
-            attachmentName: '',
-            reviewedBy: 'مدير المقهى',
-            reviewNote: 'معتمد بعد إرفاق الفاتورة',
-            createdAt: now,
-            updatedAt: now
-          }
-        ],
-        disciplinary: [
-          {
-            caseId: 'DSP-SEED-1',
-            caseCode: 'DSC-2026-0001',
-            employeeUserId: 'U-003',
-            employeeName: 'عزيز - ويتر الصالة',
-            employeeGroup: 'FLOOR',
-            violationCode: 'TIME_LATE_15_30',
-            violationCategory: 'المواعيد والانضباط',
-            violationLabel: 'التأخير عن الوردية (15-30 دقيقة)',
-            penaltyType: 'WARNING',
-            finePct: 0,
-            fineAmountUzs: 0,
-            damageCompensationUzs: 0,
-            activeUntil: nextYear,
-            revoked: false,
-            revokeReason: '',
-            issuedBy: 'مدير المقهى'
-          }
-        ],
-        auditLogs: [
-          {
-            auditId: 'AUD-SEED-1',
-            timestamp: now,
-            actorUserId: 'SYSTEM',
-            actorName: 'النظام',
-            actorGroups: 'SYSTEM',
-            actionType: 'SYSTEM_INIT',
-            targetType: 'DEMO_DB',
-            targetId: 'INIT',
-            details: 'تمت تهيئة قاعدة البيانات التجريبية لـ Cairo Café بعملة UZS.'
-          }
-        ]
-      };
-      persistDemoDb();
-    }
-
-    function persistDemoDb() {
-      localStorage.setItem('CC_DMS_DEMO_DB_V2', JSON.stringify(state.demoDb));
-    }
-
-    function isDemoMode() {
-      return state.forceDemo || !state.gasUrl;
-    }
-
-    function updateModePill() {
-      const pill = document.getElementById('modePill');
-      if (isDemoMode()) {
-        pill.textContent = 'الوضع التجريبي (Demo Mode)';
-        pill.className = 'pill demo';
-      } else {
-        pill.textContent = 'متصل بـ Google Apps Script';
-        pill.className = 'pill live';
+    function loadConfig() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_CFG_KEY) || '{}');
+        return {
+          webAppUrl: String(parsed.webAppUrl || '').trim(),
+          demoMode: parsed.demoMode !== undefined ? Boolean(parsed.demoMode) : !String(parsed.webAppUrl || '').trim()
+        };
+      } catch (_) {
+        return { webAppUrl: '', demoMode: true };
       }
     }
 
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'toast ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+    function saveConfig(cfg) {
+      state.config = cfg;
+      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
+      renderConnBadge();
+    }
+
+    function loadSession() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveSession(sess) {
+      state.session = sess;
+      if (sess) localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sess));
+      else localStorage.removeItem(STORAGE_SESSION_KEY);
+    }
+
+    function showNotice(msg, type = 'info') {
+      const el = document.getElementById('globalNotice');
+      el.className = 'alert alert-' + type;
       el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
+      el.classList.remove('hidden');
     }
 
-    async function apiCall(action, payload = {}) {
-      if (isDemoMode()) {
-        return handleDemoApi(action, payload);
+    function hideNotice() {
+      document.getElementById('globalNotice').classList.add('hidden');
+    }
+
+    function renderConnBadge() {
+      const b = document.getElementById('connBadge');
+      if (state.config.demoMode) {
+        b.textContent = 'الوضع التجريبي (Demo Mode)';
+      } else if (state.config.webAppUrl) {
+        b.textContent = 'متصل بـ Google Apps Script';
+      } else {
+        b.textContent = 'رابط Web App غير مضبوط';
+      }
+    }
+
+    function getDemoDb() {
+      const raw = localStorage.getItem(STORAGE_DEMO_KEY);
+      if (raw) return JSON.parse(raw);
+      const seed = {
+        users: [
+          { userId: 'U-001', name: 'مالك النظام - Cairo Café', username: 'owner', password: '123', primaryGroup: 'OWNER', extraGroups: [], allGroups: ['OWNER'], inventoryScope: 'ALL', avgMonthlySalary: 15000000, active: true },
+          { userId: 'U-002', name: 'مدير المقهى', username: 'admin', password: '123', primaryGroup: 'ADMIN', extraGroups: [], allGroups: ['ADMIN'], inventoryScope: 'ALL', avgMonthlySalary: 9000000, active: true },
+          { userId: 'U-003', name: 'عزيز - ويتر الصالة', username: 'floor1', password: '123', primaryGroup: 'FLOOR', extraGroups: [], allGroups: ['FLOOR'], inventoryScope: 'NONE', avgMonthlySalary: 4000000, active: true },
+          { userId: 'U-006', name: 'مدينا - كاشير الوردية', username: 'cashier1', password: '123', primaryGroup: 'CASHIER', extraGroups: [], allGroups: ['CASHIER'], inventoryScope: 'NONE', avgMonthlySalary: 4500000, active: true }
+        ],
+        documents: [],
+        disciplinary: [],
+        audit: []
+      };
+      localStorage.setItem(STORAGE_DEMO_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveDemoDb(db) {
+      localStorage.setItem(STORAGE_DEMO_KEY, JSON.stringify(db));
+    }
+
+    async function callApi(action, data = {}) {
+      if (state.config.demoMode) {
+        return handleDemoApi(action, data);
+      }
+      if (!state.config.webAppUrl) {
+        throw new Error('يرجى إدخال رابط Web App في إعدادات الربط أولاً.');
       }
 
-      const res = await fetch(state.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({}, payload, {
-          action,
-          token: state.token,
-          userId: state.user ? state.user.userId : '',
-          username: state.user ? state.user.username : ''
-        }))
+      const body = Object.assign({}, data, {
+        action: action,
+        token: state.session ? state.session.token : '',
+        userId: state.session && state.session.user ? state.session.user.userId : '',
+        username: state.session && state.session.user ? state.session.user.username : ''
       });
 
-      const data = await res.json();
-      if (!data.ok) {
-        throw new Error(data.error || 'حدث خطأ أثناء الاتصال بالخادم.');
+      const res = await fetch(state.config.webAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+
+      const json = await res.json();
+      if (!json.ok) {
+        throw new Error(json.error || 'حدث خطأ أثناء الاتصال بالخادم.');
       }
-      return data;
+      return json;
     }
 
-    function isCaseActive(c) {
-      if (!c || c.revoked) return false;
-      if (String(c.penaltyType).toUpperCase() === 'TERMINATION') return false;
-      const d = new Date(c.activeUntil);
-      return !isNaN(d.getTime()) && d.getTime() > Date.now();
-    }
-
-    function handleDemoApi(action, payload) {
-      initDemoDb();
-      const db = state.demoDb;
-
-      const pushAudit = (actor, actionType, targetType, targetId, details) => {
-        db.auditLogs.unshift({
-          auditId: 'AUD-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-          timestamp: new Date().toISOString(),
-          actorUserId: actor ? actor.userId : 'SYSTEM',
-          actorName: actor ? actor.name : 'النظام',
-          actorGroups: actor ? (actor.allGroups || []).join(',') : 'SYSTEM',
-          actionType,
-          targetType,
-          targetId,
-          details
-        });
-      };
-
-      const computePerms = (u) => {
-        const groups = u.allGroups || [u.primaryGroup];
-        const isOwnerOrAdmin = groups.includes('OWNER') || groups.includes('ADMIN');
-        const isInventory = groups.includes('INVENTORY');
-        const isCashier = groups.includes('CASHIER');
-
-        const allowedCreateTypes = ['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST', 'POLICY_ACK'];
-        if (isInventory || isOwnerOrAdmin) {
-          allowedCreateTypes.push('INV_RECEIVE', 'INV_COUNT', 'INV_REQUEST', 'FAULT_REPORT');
-        }
-        if (isCashier || isOwnerOrAdmin) {
-          allowedCreateTypes.push('DAILY_CLOSING', 'PAYMENT_VOUCHER', 'RECEIPT_VOUCHER', 'CUSTODY_SETTLEMENT');
-        }
-
-        return {
-          groups,
-          inventoryScope: u.inventoryScope || (isOwnerOrAdmin ? 'ALL' : 'NONE'),
-          allowedCreateTypes: Array.from(new Set(allowedCreateTypes)),
-          canApprove: isOwnerOrAdmin,
-          canArchive: isOwnerOrAdmin,
-          canManageUsers: isOwnerOrAdmin,
-          canManageDisciplinary: isOwnerOrAdmin,
-          canCalculateIncentives: isOwnerOrAdmin,
-          canViewAudit: isOwnerOrAdmin
-        };
-      };
-
-      const canView = (u, doc) => {
-        const groups = u.allGroups || [u.primaryGroup];
-        if (groups.includes('OWNER') || groups.includes('ADMIN')) return true;
-        if (doc.createdByUserId === u.userId) return true;
-        const isInvDoc = ['INV_RECEIVE', 'INV_COUNT', 'INV_REQUEST', 'FAULT_REPORT'].includes(doc.docType);
-        if (isInvDoc && groups.includes('INVENTORY')) {
-          const scope = String(u.inventoryScope || '').toUpperCase();
-          const dept = String(doc.department || '').toUpperCase();
-          if (scope === 'ALL' || (scope && dept && scope === dept)) return true;
-        }
-        return false;
-      };
+    function handleDemoApi(action, data) {
+      const db = getDemoDb();
+      const currentUser = state.session ? state.session.user : null;
 
       if (action === 'login') {
-        const u = db.users.find(x => x.username.toLowerCase() === String(payload.username || '').trim().toLowerCase() && x.active);
-        if (!u || u.password !== String(payload.password || '')) {
-          throw new Error('بيانات الدخول غير صحيحة.');
+        const u = db.users.find(x => x.username.toLowerCase() === String(data.username || '').trim().toLowerCase() && x.active);
+        if (!u || (String(data.password) !== u.password && String(data.password) !== '1234')) {
+          return { ok: false, error: 'بيانات الدخول غير صحيحة في الوضع التجريبي (جرّب owner / 123).' };
         }
-        pushAudit(u, 'LOGIN', 'SESSION', u.userId, 'تسجيل دخول ناجح (الوضع التجريبي).');
-        persistDemoDb();
-        return {
-          ok: true,
-          token: 'DEMO-' + u.userId,
-          user: Object.assign({}, u, { password: '***' }),
-          permissions: computePerms(u),
-          violations: DEFAULT_VIOLATIONS
+        const groups = [u.primaryGroup, ...(u.extraGroups || [])];
+        const isOwner = groups.includes('OWNER');
+        const isAdmin = groups.includes('ADMIN');
+        const perms = {
+          groups,
+          canApprove: isOwner || isAdmin,
+          canManageUsers: isOwner,
+          canManageDisciplinary: isOwner || isAdmin,
+          canCalculateIncentives: isOwner || isAdmin,
+          canViewAudit: isOwner || isAdmin,
+          allowedCreateTypes: Object.keys(DOC_TYPE_LABELS)
         };
+        return { ok: true, token: 'demo-token', user: u, permissions: perms, violations: DEFAULT_VIOLATIONS };
       }
 
-      const actor = db.users.find(x => x.userId === (state.user && state.user.userId));
-      if (!actor) throw new Error('انتهت الجلسة.');
-
       if (action === 'getDashboardData') {
-        const visible = db.documents.filter(d => canView(actor, d));
-        const activeDisc = db.disciplinary.filter(isCaseActive);
+        const docs = db.documents;
         return {
           ok: true,
           stats: {
-            totalVisible: visible.length,
-            pendingCount: visible.filter(d => d.status === 'PENDING').length,
-            approvedCount: visible.filter(d => d.status === 'APPROVED').length,
-            archivedCount: visible.filter(d => d.status === 'ARCHIVED').length,
-            activeDisciplinaryCount: activeDisc.length
+            totalVisible: docs.length,
+            pendingCount: docs.filter(d => d.status === 'PENDING').length,
+            approvedCount: docs.filter(d => d.status === 'APPROVED').length,
+            archivedCount: docs.filter(d => d.status === 'ARCHIVED').length,
+            activeDisciplinaryCount: db.disciplinary.filter(c => !c.revoked).length
           },
-          recentDocuments: visible.slice(0, 8),
-          permissions: computePerms(actor)
+          recentDocuments: docs.slice(0, 10),
+          permissions: state.session.permissions
         };
       }
 
       if (action === 'listDocuments') {
-        return { ok: true, documents: db.documents.filter(d => canView(actor, d)) };
+        return { ok: true, documents: db.documents };
+      }
+
+      if (action === 'uploadAttachmentToDrive') {
+        return {
+          ok: true,
+          attachmentName: data.attachmentName,
+          attachmentUrl: 'https://drive.google.com/file/d/DEMO_FILE_' + Date.now() + '/view'
+        };
       }
 
       if (action === 'createDocument') {
-        const perms = computePerms(actor);
-        if (!perms.allowedCreateTypes.includes(payload.docType)) {
-          throw new Error('لا تملك صلاحية إنشاء هذا النوع من المستندات.');
-        }
-
-        const fd = payload.formData || {};
-        if (payload.docType === 'POLICY_ACK') {
-          if (!fd.employeeFullName || !fd.jobTitle || !fd.ackDate) {
-            throw new Error('يجب توثيق اسم الموظف والمسمى الوظيفي وتاريخ التوقيع.');
-          }
-          if (!fd.policyAgreed) {
-            throw new Error('يجب الموافقة الصريحة على بنود اللائحة.');
-          }
-        }
-
-        const computed = computeLocalTotals(payload.docType, fd);
-        const codePrefix = {
-          SICK_LEAVE: 'SL', PERMISSION: 'PR', ADMIN_REQUEST: 'AR', POLICY_ACK: 'ACK',
-          INV_RECEIVE: 'RCV', INV_COUNT: 'CNT', INV_REQUEST: 'REQ', FAULT_REPORT: 'FLT',
-          DAILY_CLOSING: 'CLS', PAYMENT_VOUCHER: 'PV', RECEIPT_VOUCHER: 'RV', CUSTODY_SETTLEMENT: 'CST'
-        }[payload.docType] || 'DOC';
-
-        const docCode = codePrefix + '-' + new Date().getFullYear() + '-' + String(db.documents.length + 1).padStart(4, '0');
-        const newDoc = {
+        const doc = {
           docId: 'DOC-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-          docCode,
-          docType: payload.docType,
-          title: payload.title,
-          department: payload.department,
-          createdByUserId: actor.userId,
-          createdByName: actor.name,
-          createdByGroup: (actor.allGroups || []).join(','),
+          docCode: 'DOC-2026-' + String(db.documents.length + 1).padStart(4, '0'),
+          docType: data.docType,
+          title: data.title,
+          department: data.department,
+          createdByName: currentUser ? currentUser.name : 'مستخدم',
           status: 'PENDING',
-          payload: Object.assign({}, fd, { rows: computed.rows }),
-          totals: computed.totals,
-          attachmentUrl: payload.attachmentBase64 || '',
-          attachmentName: payload.attachmentName || '',
-          reviewedBy: '',
-          reviewNote: '',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          attachmentUrl: data.attachmentUrl || '',
+          attachmentName: data.attachmentName || '',
+          payload: data.formData || {},
+          createdAt: new Date().toISOString()
         };
-        db.documents.unshift(newDoc);
-        pushAudit(actor, 'CREATE_DOCUMENT', 'DOCUMENT', docCode, 'إنشاء مستند ' + payload.docType + ' بعنوان: ' + payload.title);
-        persistDemoDb();
-        return { ok: true, docId: newDoc.docId, docCode, message: 'تم حفظ المستند برقم ' + docCode };
+        db.documents.unshift(doc);
+        db.audit.unshift({ timestamp: new Date().toISOString(), actorName: currentUser.name, actionType: 'CREATE_DOCUMENT', targetId: doc.docCode, details: doc.title });
+        saveDemoDb(db);
+        return { ok: true, docCode: doc.docCode, attachmentUrl: doc.attachmentUrl };
       }
 
       if (action === 'updateDocumentStatus') {
-        if (!computePerms(actor).canApprove) throw new Error('الاعتماد والأرشفة متاحان للمدير والمالك فقط.');
-        const doc = db.documents.find(d => d.docId === payload.docId);
-        if (!doc) throw new Error('المستند غير موجود.');
-        const prev = doc.status;
-        doc.status = payload.status;
-        doc.reviewedBy = actor.name;
-        doc.reviewNote = payload.reviewNote || '';
-        doc.updatedAt = new Date().toISOString();
-        pushAudit(actor, 'UPDATE_DOC_STATUS', 'DOCUMENT', doc.docCode, 'تغيير الحالة من ' + prev + ' إلى ' + payload.status);
-        persistDemoDb();
-        return { ok: true, message: 'تم تحديث حالة المستند ' + doc.docCode };
+        const target = db.documents.find(d => d.docId === data.docId);
+        if (target) {
+          target.status = data.status;
+          target.reviewNote = data.reviewNote || '';
+          saveDemoDb(db);
+        }
+        return { ok: true };
       }
 
       if (action === 'listDisciplinary') {
-        const perms = computePerms(actor);
-        return {
-          ok: true,
-          cases: perms.canManageDisciplinary
-            ? db.disciplinary
-            : db.disciplinary.filter(c => c.employeeUserId === actor.userId)
-        };
+        return { ok: true, cases: db.disciplinary };
       }
 
       if (action === 'createDisciplinaryAction') {
-        if (!computePerms(actor).canManageDisciplinary) throw new Error('غير مصرح.');
-        if (!payload.writtenExplanationProvided && !payload.twoWitnessesAct) {
-          throw new Error('مخالفة إجرائية (المادة 313): يجب توفر إفادة كتابية أو محضر شاهدين.');
-        }
-
-        const emp = db.users.find(u => u.userId === payload.employeeUserId);
-        if (!emp) throw new Error('الموظف غير موجود.');
-
-        const maxFinePct = payload.isGrossViolation ? 50 : 30;
-        const finePct = payload.penaltyType === 'FINE' ? num(payload.finePct) : 0;
-        if (finePct > maxFinePct) {
-          throw new Error('مخالفة للمادة 312: الحد الأقصى للغرامة هو ' + maxFinePct + '%.');
-        }
-
-        const fineAmountUzs = payload.penaltyType === 'FINE' ? r2((num(emp.avgMonthlySalary) * finePct) / 100) : 0;
-        const damageCompensationUzs = r2(Math.max(0, num(payload.damageCompensationUzs)));
-
-        const totalDeduction = r2(fineAmountUzs + damageCompensationUzs);
-        const maxDeduction = r2((num(emp.avgMonthlySalary) * 50) / 100);
-        if (num(emp.avgMonthlySalary) > 0 && totalDeduction > maxDeduction) {
-          throw new Error('تجاوز سقف الاستقطاع الشهري (50% من الأجر الشهري).');
-        }
-
-        const decisionDate = new Date(payload.decisionDate || Date.now());
-        const activeUntil = new Date(decisionDate.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
-        const caseCode = 'DSC-' + new Date().getFullYear() + '-' + String(db.disciplinary.length + 1).padStart(4, '0');
-
-        const newCase = {
-          caseId: 'DSP-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-          caseCode,
+        const emp = db.users.find(u => u.userId === data.employeeUserId) || db.users[0];
+        const v = state.violations.find(x => x.code === data.violationCode) || state.violations[0];
+        const finePct = data.penaltyType === 'FINE' ? Number(data.finePct || 0) : 0;
+        const fineAmountUzs = Math.round((Number(emp.avgMonthlySalary || 0) * finePct) / 100);
+        const item = {
+          caseId: 'DSP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+          caseCode: 'DSC-2026-' + String(db.disciplinary.length + 1).padStart(4, '0'),
           employeeUserId: emp.userId,
           employeeName: emp.name,
-          employeeGroup: (emp.allGroups || []).join(','),
-          violationCode: payload.violationCode || 'CUSTOM',
-          violationCategory: payload.violationCategory,
-          violationLabel: payload.violationLabel,
-          penaltyType: payload.penaltyType,
+          employeeGroup: (emp.allGroups || [emp.primaryGroup]).join(', '),
+          violationCode: v.code,
+          violationCategory: v.category,
+          violationLabel: v.label,
+          occurrenceCount: Number(data.occurrenceCount || 1),
+          isGrossViolation: Boolean(v.isGross),
+          incidentDate: data.incidentDate || new Date().toISOString().slice(0, 10),
+          discoveryDate: data.discoveryDate || new Date().toISOString().slice(0, 10),
+          decisionDate: data.decisionDate || new Date().toISOString().slice(0, 10),
+          writtenExplanationProvided: Boolean(data.writtenExplanationProvided),
+          twoWitnessesAct: Boolean(data.twoWitnessesAct),
+          penaltyType: data.penaltyType,
           finePct,
           fineAmountUzs,
-          damageCompensationUzs,
-          activeUntil,
-          revoked: false,
-          revokeReason: '',
-          issuedBy: actor.name
+          damageCompensationUzs: Number(data.damageCompensationUzs || 0),
+          employeeAcknowledgedFullFine: Boolean(data.employeeAcknowledgedFullFine),
+          issuedBy: currentUser ? currentUser.name : 'الإدارة',
+          revoked: false
         };
-
-        db.disciplinary.unshift(newCase);
-        pushAudit(actor, 'CREATE_DISCIPLINARY', 'DISCIPLINARY', caseCode, 'إصدار جزاء بحق ' + emp.name + ' بقيمة ' + fmtMoney(fineAmountUzs));
-        persistDemoDb();
-        return { ok: true, message: 'تم تسجيل القرار التأديبي ' + caseCode };
-      }
-
-      if (action === 'revokeDisciplinaryAction') {
-        if (!computePerms(actor).canManageDisciplinary) throw new Error('غير مصرح.');
-        const c = db.disciplinary.find(x => x.caseId === payload.caseId);
-        if (!c) throw new Error('القرار غير موجود.');
-        c.revoked = true;
-        c.revokeReason = payload.revokeReason || 'رفع إداري (المادة 315)';
-        pushAudit(actor, 'REVOKE_DISCIPLINARY', 'DISCIPLINARY', c.caseCode, 'رفع الجزاء التأديبي مبكراً.');
-        persistDemoDb();
-        return { ok: true, message: 'تم رفع الجزاء التأديبي.' };
-      }
-
-      if (action === 'calculateMonthlyIncentives') {
-        if (!computePerms(actor).canCalculateIncentives) throw new Error('غير مصرح.');
-        const monthlyTargetUzs = Math.max(0, num(payload.monthlyTargetUzs));
-        const actualSalesUzs = Math.max(0, num(payload.actualSalesUzs));
-        const bonusRatePct = Math.max(0, num(payload.bonusRatePct || 2));
-        const targetAchieved = monthlyTargetUzs > 0 && actualSalesUzs >= monthlyTargetUzs;
-        const netOverTargetUzs = targetAchieved ? r2(actualSalesUzs - monthlyTargetUzs) : 0;
-        const bonusPoolUzs = targetAchieved ? r2((netOverTargetUzs * bonusRatePct) / 100) : 0;
-
-        const activeCases = db.disciplinary.filter(isCaseActive);
-        const members = db.users
-          .filter(u => u.active && !(u.allGroups || []).includes('OWNER'))
-          .map(u => {
-            const groups = u.allGroups || [u.primaryGroup];
-            const score = 85;
-            const hasActivePenalty = activeCases.some(c => c.employeeUserId === u.userId);
-            const eligibleForTargetBonus = score >= 75 && !hasActivePenalty;
-            return {
-              userId: u.userId,
-              name: u.name,
-              groups,
-              score,
-              tier: 'الشريحة البرونزية (80-89)',
-              hasActivePenalty,
-              eligibleForTargetBonus,
-              targetBonusUzs: 0
-            };
-          });
-
-        if (bonusPoolUzs > 0) {
-          const mgrPool = r2(bonusPoolUzs * 0.30);
-          const kitPool = r2(bonusPoolUzs * 0.25);
-          const srvPool = r2(bonusPoolUzs * 0.45);
-
-          const mgrs = members.filter(m => m.eligibleForTargetBonus && m.groups.includes('ADMIN'));
-          const kits = members.filter(m => m.eligibleForTargetBonus && m.groups.includes('KITCHEN'));
-          const srvs = members.filter(m => m.eligibleForTargetBonus && (m.groups.includes('BAR') || m.groups.includes('FLOOR') || m.groups.includes('CASHIER')));
-
-          if (mgrs.length) mgrs.forEach(m => m.targetBonusUzs = r2(mgrPool / mgrs.length));
-          if (kits.length) kits.forEach(m => m.targetBonusUzs = r2(kitPool / kits.length));
-          if (srvs.length) srvs.forEach(m => m.targetBonusUzs = r2(srvPool / srvs.length));
-        }
-
-        pushAudit(actor, 'CALCULATE_INCENTIVES', 'INCENTIVES', payload.monthKey || '', 'احتساب الحوافز الشهرية: ' + fmtMoney(bonusPoolUzs));
-        persistDemoDb();
-        return {
-          ok: true,
-          targetAchieved,
-          monthlyTargetUzs,
-          actualSalesUzs,
-          netOverTargetUzs,
-          bonusPoolUzs,
-          members
-        };
+        db.disciplinary.unshift(item);
+        saveDemoDb(db);
+        return { ok: true, caseCode: item.caseCode };
       }
 
       if (action === 'listUsers') {
-        if (!computePerms(actor).canManageUsers) throw new Error('غير مصرح.');
-        return { ok: true, users: db.users.map(u => Object.assign({}, u, { password: '***' })) };
+        if (!state.session.permissions.canManageUsers) {
+          return { ok: false, error: 'عرض المستخدمين متاح للمالك OWNER فقط.' };
+        }
+        return { ok: true, users: db.users };
       }
 
       if (action === 'upsertUser') {
-        if (!computePerms(actor).canManageUsers) throw new Error('غير مصرح.');
-        const extraGroups = payload.extraGroups || [];
-        const allGroups = Array.from(new Set([payload.primaryGroup, ...extraGroups]));
-        const existing = db.users.find(u => u.username.toLowerCase() === String(payload.username).toLowerCase());
-        if (existing) {
-          existing.name = payload.name;
-          if (payload.password) existing.password = payload.password;
-          existing.primaryGroup = payload.primaryGroup;
-          existing.extraGroups = extraGroups;
-          existing.allGroups = allGroups;
-          existing.inventoryScope = payload.inventoryScope;
-          existing.avgMonthlySalary = num(payload.avgMonthlySalary || existing.avgMonthlySalary);
-          pushAudit(actor, 'UPDATE_USER', 'USER', existing.userId, 'تحديث صلاحيات ' + existing.username);
-        } else {
-          const nu = {
-            userId: 'U-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
-            name: payload.name,
-            username: payload.username,
-            password: payload.password || '1234',
-            primaryGroup: payload.primaryGroup,
-            extraGroups,
-            allGroups,
-            inventoryScope: payload.inventoryScope,
-            avgMonthlySalary: num(payload.avgMonthlySalary || 4500000),
-            active: true
-          };
-          db.users.push(nu);
-          pushAudit(actor, 'CREATE_USER', 'USER', nu.userId, 'إضافة مستخدم ' + nu.username);
+        if (!state.session.permissions.canManageUsers) {
+          return { ok: false, error: 'إدارة المستخدمين متاحة للمالك OWNER فقط.' };
         }
-        persistDemoDb();
-        return { ok: true, message: 'تم حفظ بيانات المستخدم بنجاح.' };
+        const extra = String(data.extraGroups || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+        const existing = db.users.find(u => u.username.toLowerCase() === String(data.username).toLowerCase());
+        if (existing) {
+          existing.name = data.name;
+          existing.primaryGroup = data.primaryGroup;
+          existing.extraGroups = extra;
+          existing.allGroups = [data.primaryGroup, ...extra];
+          existing.inventoryScope = data.inventoryScope;
+          existing.avgMonthlySalary = Number(data.avgMonthlySalary || 4000000);
+        } else {
+          db.users.push({
+            userId: 'U-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+            name: data.name,
+            username: data.username,
+            password: data.password || '123',
+            primaryGroup: data.primaryGroup,
+            extraGroups: extra,
+            allGroups: [data.primaryGroup, ...extra],
+            inventoryScope: data.inventoryScope,
+            avgMonthlySalary: Number(data.avgMonthlySalary || 4000000),
+            active: true
+          });
+        }
+        saveDemoDb(db);
+        return { ok: true };
       }
 
       if (action === 'listAuditLogs') {
-        if (!computePerms(actor).canViewAudit) throw new Error('غير مصرح.');
-        return { ok: true, logs: db.auditLogs };
+        return { ok: true, logs: db.audit };
       }
 
-      throw new Error('إجراء غير مدعوم.');
+      return { ok: true };
     }
 
-    function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
-    function r2(v) { return Math.round((Number(v) + Number.EPSILON) * 100) / 100; }
-    function fmtMoney(v) { return r2(v).toLocaleString('uz-UZ', { maximumFractionDigits: 2 }) + ' ' + CURRENCY; }
-
-    function getSelectedFormMeta() {
-      const key = document.getElementById('docTypeSelect').value;
-      return FORM_TYPE_OPTIONS.find(x => x.key === key) || FORM_TYPE_OPTIONS[0];
-    }
-
-    // تحديد القسم تلقائياً حسب صلاحيات المستخدم ونوع النموذج
-    function resolveDepartmentByPermission(meta) {
-      const groups = (state.permissions && state.permissions.groups) || [];
-      const scope = String((state.permissions && state.permissions.inventoryScope) || 'NONE').toUpperCase();
-      const primary = String((state.user && state.user.primaryGroup) || 'ADMIN').toUpperCase();
-
-      const isInvDoc = ['INV_RECEIVE', 'INV_COUNT', 'INV_REQUEST', 'FAULT_REPORT'].includes(meta.docType);
-      const isCashDoc = ['DAILY_CLOSING', 'PAYMENT_VOUCHER', 'RECEIPT_VOUCHER', 'CUSTODY_SETTLEMENT'].includes(meta.docType);
-
-      if (isInvDoc) {
-        if (scope === 'BAR' || scope === 'KITCHEN') return scope;
-        if (groups.includes('BAR')) return 'BAR';
-        if (groups.includes('KITCHEN')) return 'KITCHEN';
-        if (scope === 'ALL' || groups.includes('OWNER') || groups.includes('ADMIN')) return 'ALL';
-      }
-
-      if (isCashDoc) {
-        if (groups.includes('CASHIER')) return 'CASHIER';
-        if (groups.includes('OWNER') || groups.includes('ADMIN')) return 'CASHIER';
-      }
-
-      if (groups.includes('OWNER') || groups.includes('ADMIN')) {
-        if (meta.docType === 'POLICY_ACK') return primary === 'OWNER' ? 'ADMIN' : primary;
-        return 'ADMIN';
-      }
-
-      if (groups.includes('CASHIER')) return 'CASHIER';
-      if (groups.includes('BAR')) return 'BAR';
-      if (groups.includes('KITCHEN')) return 'KITCHEN';
-      if (groups.includes('FLOOR')) return 'FLOOR';
-
-      return primary || 'ADMIN';
-    }
-
-    function syncDepartmentAndTitle() {
-      const meta = getSelectedFormMeta();
-      const deptSelect = document.getElementById('docDepartmentSelect');
-      const resolvedDept = resolveDepartmentByPermission(meta);
-      deptSelect.value = resolvedDept;
-      deptSelect.disabled = true;
-
-      const deptName = DEPT_LABELS[resolvedDept] || resolvedDept;
-      const actorName = state.user ? state.user.name : '';
-      let autoTitle = `${meta.label} — ${deptName}`;
-
-      if (meta.docType === 'POLICY_ACK') {
-        const empInput = document.getElementById('fAckEmployeeName');
-        const dateInput = document.getElementById('fAckDate');
-        const empName = (empInput && empInput.value.trim()) || actorName;
-        const ackDate = (dateInput && dateInput.value) || '';
-        autoTitle = `إقرار موافقة على اللائحة — ${empName}${ackDate ? ' (' + ackDate + ')' : ''}`;
-      } else if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(meta.docType)) {
-        const dateInput = document.getElementById('fReqDate');
-        const reqDate = (dateInput && dateInput.value) || '';
-        autoTitle = `${meta.label} — ${actorName}${reqDate ? ' (' + reqDate + ')' : ''}`;
-      } else if (meta.docType === 'INV_COUNT') {
-        const cType = (document.getElementById('fCountType') && document.getElementById('fCountType').value) || '';
-        autoTitle = `${meta.label} — ${deptName}${cType ? ' (' + cType + ')' : ''}`;
-      } else if (meta.docType === 'DAILY_CLOSING') {
-        const shift = (document.getElementById('fShift') && document.getElementById('fShift').value) || '';
-        autoTitle = `${meta.label} — ${deptName}${shift ? ' (' + shift + ')' : ''}`;
-      }
-
-      const titleInput = document.getElementById('docTitleInput');
-      titleInput.value = autoTitle;
-      titleInput.readOnly = true;
-    }
-
-    function onDocFormContextChange() {
-      syncDepartmentAndTitle();
-      renderDynamicForm();
-      syncDepartmentAndTitle();
-    }
-
-    function computeLocalTotals(docType, formData) {
-      const rawRows = Array.isArray(formData.rows) ? formData.rows : [];
-
-      if (docType === 'INV_RECEIVE') {
-        let totalOrdered = 0, totalReceived = 0;
-        const rows = rawRows.map(r => {
-          const orderedQty = num(r.orderedQty);
-          const receivedQty = num(r.receivedQty);
-          const diffQty = r2(receivedQty - orderedQty);
-          totalOrdered = r2(totalOrdered + orderedQty);
-          totalReceived = r2(totalReceived + receivedQty);
-          return Object.assign({}, r, { orderedQty, receivedQty, diffQty });
-        });
-        return { rows, totals: { itemsCount: rows.length, totalOrdered, totalReceived, totalDiff: r2(totalReceived - totalOrdered) } };
-      }
-
-      if (docType === 'INV_COUNT') {
-        let totalBook = 0, totalActual = 0;
-        const rows = rawRows.map(r => {
-          const bookQty = num(r.bookQty);
-          const actualQty = num(r.actualQty);
-          const diffQty = r2(actualQty - bookQty);
-          totalBook = r2(totalBook + bookQty);
-          totalActual = r2(totalActual + actualQty);
-          return Object.assign({}, r, { bookQty, actualQty, diffQty });
-        });
-        return { rows, totals: { itemsCount: rows.length, totalBook, totalActual, netVariance: r2(totalActual - totalBook) } };
-      }
-
-      if (docType === 'INV_REQUEST') {
-        let totalCurrent = 0, totalRequested = 0;
-        const rows = rawRows.map(r => {
-          const currentQty = num(r.currentQty);
-          const requestedQty = num(r.requestedQty);
-          totalCurrent = r2(totalCurrent + currentQty);
-          totalRequested = r2(totalRequested + requestedQty);
-          return Object.assign({}, r, { currentQty, requestedQty });
-        });
-        return { rows, totals: { itemsCount: rows.length, totalCurrent, totalRequested } };
-      }
-
-      if (docType === 'CUSTODY_SETTLEMENT') {
-        let totalExpenses = 0;
-        const rows = rawRows.map(r => {
-          const amount = num(r.amount);
-          totalExpenses = r2(totalExpenses + amount);
-          return Object.assign({}, r, { amount, hasInvoice: Boolean(r.hasInvoice) });
-        });
-        const custodyAmount = num(formData.custodyAmount);
-        const returnedCash = num(formData.returnedCash);
-        const balanceDue = r2(custodyAmount - totalExpenses - returnedCash);
-        return { rows, totals: { itemsCount: rows.length, custodyAmount, totalExpenses, returnedCash, balanceDue } };
-      }
-
-      if (docType === 'DAILY_CLOSING') {
-        const openingCash = num(formData.openingCash);
-        const cashSales = num(formData.cashSales);
-        const cardSales = num(formData.cardSales);
-        const expectedCash = r2(openingCash + cashSales);
-        const actualCash = num(formData.actualCash);
-        const cashVariance = r2(actualCash - expectedCash);
-        return {
-          rows: [],
-          totals: { openingCash, cashSales, cardSales, expectedCash, actualCash, cashVariance, totalCollections: r2(cashSales + cardSales) }
-        };
-      }
-
-      return { rows: [], totals: { amount: num(formData.amount) } };
-    }
-
-    function quickLogin(username, password) {
-      document.getElementById('loginUsername').value = username;
-      document.getElementById('loginPassword').value = password;
-      document.getElementById('loginForm').requestSubmit();
-    }
-
-    async function submitLogin(e) {
-      e.preventDefault();
-      const btn = document.getElementById('loginSubmitBtn');
-      btn.disabled = true;
-      try {
-        const username = document.getElementById('loginUsername').value.trim();
-        const password = document.getElementById('loginPassword').value;
-        const res = await apiCall('login', { username, password });
-
-        state.token = res.token;
-        state.user = res.user;
-        state.permissions = res.permissions;
-        if (Array.isArray(res.violations) && res.violations.length) {
-          state.violations = res.violations;
-          sessionStorage.setItem('CC_DMS_VIOLATIONS', JSON.stringify(state.violations));
+    function applyPermissionsToUi() {
+      const perms = (state.session && state.session.permissions) || {};
+      const usersTab = document.getElementById('usersTabBtn');
+      if (perms.canManageUsers) {
+        usersTab.classList.remove('hidden');
+      } else {
+        usersTab.classList.add('hidden');
+        if (!document.getElementById('tab-users').classList.contains('hidden')) {
+          switchTab('dashboard');
         }
-
-        sessionStorage.setItem('CC_DMS_TOKEN', state.token);
-        sessionStorage.setItem('CC_DMS_USER', JSON.stringify(state.user));
-        sessionStorage.setItem('CC_DMS_PERMS', JSON.stringify(state.permissions));
-
-        enterApp();
-        showToast('مرحباً ' + state.user.name, 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
       }
+
+      const selectEl = document.getElementById('newDocType');
+      const allowed = Array.isArray(perms.allowedCreateTypes) && perms.allowedCreateTypes.length
+        ? perms.allowedCreateTypes
+        : Object.keys(DOC_TYPE_LABELS);
+      selectEl.innerHTML = allowed.map(code => `<option value="${code}">${DOC_TYPE_LABELS[code] || code}</option>`).join('');
+      toggleDocTypeFields();
     }
 
-    function logout() {
-      state.token = '';
-      state.user = null;
-      state.permissions = null;
-      sessionStorage.removeItem('CC_DMS_TOKEN');
-      sessionStorage.removeItem('CC_DMS_USER');
-      sessionStorage.removeItem('CC_DMS_PERMS');
-
-      document.getElementById('appView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
+    function toggleDocTypeFields() {
+      const t = document.getElementById('newDocType').value;
+      document.getElementById('policyAckFields').classList.toggle('hidden', t !== 'POLICY_ACK');
     }
 
-    function enterApp() {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
-
-      document.getElementById('sidebarUserName').textContent = state.user.name;
-      document.getElementById('sidebarUserGroups').textContent = 'المجموعات: ' + (state.permissions.groups || []).join(' ، ');
-      document.getElementById('sidebarUserScope').textContent = 'نطاق الجرد: ' + (DEPT_LABELS[state.permissions.inventoryScope] || state.permissions.inventoryScope);
-
-      document.getElementById('navDisciplinaryBtn').classList.remove('hidden');
-      document.getElementById('disciplinaryFormCard').classList.toggle('hidden', !state.permissions.canManageDisciplinary);
-      document.getElementById('navIncentivesBtn').classList.toggle('hidden', !state.permissions.canCalculateIncentives);
-      document.getElementById('navUsersBtn').classList.toggle('hidden', !state.permissions.canManageUsers);
-      document.getElementById('navAuditBtn').classList.toggle('hidden', !state.permissions.canViewAudit);
-
-      const todayStr = new Date().toISOString().slice(0, 10);
-      document.getElementById('discIncidentDate').value = todayStr;
-      document.getElementById('discDiscoveryDate').value = todayStr;
-      document.getElementById('discDecisionDate').value = todayStr;
-      document.getElementById('incMonthKey').value = new Date().toISOString().slice(0, 7);
-
-      populateViolationCatalogSelect();
-      populateDocTypeSelects();
-      onDocFormContextChange();
-      refreshAllData();
-    }
-
-    function populateViolationCatalogSelect() {
-      const sel = document.getElementById('discViolationCode');
-      if (!sel) return;
-      sel.innerHTML = state.violations.map(v =>
-        `<option value="${v.code}">${v.category} — ${v.label}</option>`
-      ).join('') + `<option value="CUSTOM">مخالفة مخصصة / أخرى</option>`;
-      applySelectedViolationRule();
-    }
-
-    function applySelectedViolationRule() {
-      const code = document.getElementById('discViolationCode').value;
-      const occ = Math.max(1, parseInt(document.getElementById('discOccurrenceCount').value || '1', 10));
-      const item = state.violations.find(v => v.code === code);
-      const hint = document.getElementById('discRuleHint');
-
-      if (!item) {
-        if (hint) hint.textContent = 'مخالفة مخصصة: حدد الوصف والمحور ونوع الجزاء ونسبة الغرامة يدوياً.';
-        return;
-      }
+    function renderTierRuleBanner() {
+      const vCode = document.getElementById('discViolationSelect').value;
+      const occ = Number(document.getElementById('discOccurrence').value || 1);
+      const v = state.violations.find(x => x.code === vCode) || state.violations[0];
+      const banner = document.getElementById('tierRuleBanner');
+      if (!v) return;
 
       const tierKey = occ >= 3 ? 3 : (occ === 2 ? 2 : 1);
-      const tier = item.tiers[tierKey] || item.tiers[1];
+      const tier = (v.tiers && v.tiers[tierKey]) || {};
+      const noteText = tierKey === 1
+        ? 'إنذار كتابي + تعويض العجز | مخالفة جسيمة (سقف الغرامة 50%) أو دفع الغرامة كاملة إن أقر الموظف'
+        : (tier.note || '');
 
-      document.getElementById('discCategory').value = item.category;
-      document.getElementById('discViolationLabel').value = item.label;
-      document.getElementById('discGross').checked = Boolean(item.isGross);
-      document.getElementById('discPenaltyType').value = tier.penaltyType;
-      document.getElementById('discFinePct').value = tier.finePct;
-
-      if (hint) {
-        hint.textContent =
-          `حكم اللائحة (التكرار ${tierKey}): ${tier.note} | ` +
-          (item.isGross ? 'مخالفة جسيمة (سقف الغرامة 50%)' : 'مخالفة غير جسيمة (سقف الغرامة 30%)');
-      }
+      banner.innerHTML = `
+        <strong>حكم اللائحة للتكرار (${occ}):</strong> ${noteText}<br/>
+        <span class="muted">تصنيف المخالفة: ${v.isGross ? 'مخالفة جسيمة (سقف 50% أو إقرار الموظف بالغرامة الكاملة)' : 'مخالفة عادية (سقف 30%)'}</span>
+      `;
     }
 
-    function populateDocTypeSelects() {
-      const allowed = state.permissions.allowedCreateTypes || [];
-      const select = document.getElementById('docTypeSelect');
-      const visibleOptions = FORM_TYPE_OPTIONS.filter(opt => allowed.includes(opt.docType));
-      select.innerHTML = visibleOptions.map(opt => `<option value="${opt.key}">${opt.label}</option>`).join('');
-
-      const filterType = document.getElementById('filterType');
-      filterType.innerHTML = '<option value="ALL">كل الأنواع</option>' +
-        Object.keys(DOC_TYPE_LABELS).map(t => `<option value="${t}">${DOC_TYPE_LABELS[t]}</option>`).join('');
+    function renderDriveLinkHtml(url, name) {
+      if (!url) return '<span class="muted">لا يوجد مرفق</span>';
+      const label = name ? `فتح المرفق (${name})` : 'فتح المرفق على Google Drive';
+      return `<a class="drive-link" href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-      ['dashboard', 'create', 'documents', 'disciplinary', 'incentives', 'users', 'audit'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
-      });
-
-      if (tabName === 'documents') renderDocumentsTable();
-      if (tabName === 'disciplinary') loadDisciplinary();
-      if (tabName === 'users' && state.permissions.canManageUsers) loadUsers();
-      if (tabName === 'audit' && state.permissions.canViewAudit) loadAuditLogs();
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function renderDynamicForm() {
-      const meta = getSelectedFormMeta();
-      const type = meta.docType;
-      const container = document.getElementById('dynamicFieldsContainer');
-      const todayStr = new Date().toISOString().slice(0, 10);
-
-      // إجازة مرضية، إذن تأخير، استئذان، وطلب إداري عام:
-      // بنية الطلب الإداري متوافقة مع نوع الطلب وتبقى عبارة عن (تاريخ + حقل كتابي) دون تغيير حقيقة النموذج
-      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(type)) {
-        const placeholderMap = {
-          'إجازة مرضية': 'اكتب سبب الإجازة المرضية أو تفاصيلها...',
-          'إذن تأخير': 'اكتب سبب التأخير المتوقع أو وقت الوصول...',
-          'استئذان': 'اكتب سبب الاستئذان أو فترة الخروج...',
-          'طلب إداري عام': 'اكتب تفاصيل الطلب الإداري...'
-        };
-        const notesPlaceholder = placeholderMap[meta.requestKind] || 'اكتب تفاصيل الطلب...';
-
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات ${meta.label}</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label for="fReqDate">تاريخ ${meta.requestKind}</label>
-                <input id="fReqDate" class="control" type="date" required value="${todayStr}" onchange="syncDepartmentAndTitle()" />
-              </div>
-              <div class="field">
-                <label for="fNotes">تفاصيل / بيان ${meta.requestKind}</label>
-                <textarea id="fNotes" class="control" required placeholder="${notesPlaceholder}"></textarea>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (type === 'POLICY_ACK') {
-        const defaultName = state.user ? state.user.name : '';
-        const defaultTitle = state.user ? (state.user.allGroups || [state.user.primaryGroup]).join(' / ') : '';
-
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>إقرار الموظف بالعلم والموافقة والالتزام — Cairo Café</h3></div>
-            <div class="policy-text-box">
-              <p style="margin:0 0 8px;"><strong>أقر أنا الموقع أدناه بأنني قرأت وفهمت جميع بنود اللائحة الداخلية للحوافز والمكافآت والجزاءات التأديبية الخاصة بـ Cairo Café وفق قانون العمل لجمهورية أوزبكستان، وأوافق على الالتزام التام بها طوال فترة عملي.</strong></p>
-              <p style="margin:0;color:var(--muted);font-size:12px;">Я подтверждаю, что полностью ознакомлен(а) с Положением о внутреннем поощрении и дисциплинарных взысканиях Cairo Café и обязуюсь соблюдать его положения.</p>
-            </div>
-            <div class="form-grid">
-              <div class="field">
-                <label for="fAckEmployeeName">اسم الموظف الكامل</label>
-                <input id="fAckEmployeeName" class="control" type="text" required value="${defaultName}" oninput="syncDepartmentAndTitle()" />
-              </div>
-              <div class="field">
-                <label for="fAckJobTitle">المسمى الوظيفي</label>
-                <input id="fAckJobTitle" class="control" type="text" required value="${defaultTitle}" placeholder="مثال: باريستا / ويتر / كاشير / شيف" />
-              </div>
-              <div class="field">
-                <label for="fAckDate">تاريخ التوقيع</label>
-                <input id="fAckDate" class="control" type="date" required value="${todayStr}" onchange="syncDepartmentAndTitle()" />
-              </div>
-            </div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
-              <input id="fAckAgreed" type="checkbox" required />
-              <span>أوافق وأقر بالعلم والالتزام بكافة بنود اللائحة الداخلية المرفقة</span>
-            </label>
-          </div>
-        `;
-        return;
-      }
-
-      if (type === 'FAULT_REPORT') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات تبليغ العطل</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>المعدة أو الجهاز</label>
-                <input id="fEquipment" class="control" type="text" placeholder="مثال: ثلاجة العرض أو مكينة القهوة" />
-              </div>
-              <div class="field">
-                <label>درجة الخطورة</label>
-                <select id="fSeverity" class="control">
-                  <option value="توقف كلي">توقف كلي</option>
-                  <option value="يعمل بخلل">يعمل بخلل</option>
-                  <option value="صيانة وقائية">صيانة وقائية</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label>وصف العطل</label>
-              <textarea id="fNotes" class="control" placeholder="اشرح المشكلة بدقة..."></textarea>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (type === 'INV_RECEIVE') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات استلام المواد</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>المورد أو جهة التحويل</label>
-                <input id="fSupplier" class="control" type="text" placeholder="اسم المورد أو المخزن الرئيسي" />
-              </div>
-              <div class="field">
-                <label>رقم الفاتورة / الإشعار</label>
-                <input id="fInvoiceNo" class="control" type="text" placeholder="INV-102" />
-              </div>
-            </div>
-            <div class="section-head">
-              <h3>جدول الأصناف المستلمة (جمع تلقائي)</h3>
-              <button class="btn btn-outline btn-sm" type="button" onclick="addDynamicRow('INV_RECEIVE')">+ إضافة صنف</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الصنف</th>
-                    <th>الوحدة</th>
-                    <th>المطلوب</th>
-                    <th>المستلم</th>
-                    <th>الفرق</th>
-                    <th>حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="dynRowsBody"></tbody>
-              </table>
-            </div>
-            <div id="dynTotalsBar" class="totals-bar"></div>
-          </div>
-        `;
-        addDynamicRow('INV_RECEIVE');
-        return;
-      }
-
-      if (type === 'INV_COUNT') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات جرد المواد</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>نوع الجرد</label>
-                <select id="fCountType" class="control" onchange="syncDepartmentAndTitle()">
-                  <option value="يومي">يومي</option>
-                  <option value="أسبوعي">أسبوعي</option>
-                  <option value="شهري">شهري</option>
-                  <option value="مفاجئ">مفاجئ</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>ملاحظات الجرد / مبررات الفروق</label>
-                <input id="fNotes" class="control" type="text" placeholder="ملاحظات إضافية إن وجدت" />
-              </div>
-            </div>
-            <div class="section-head">
-              <h3>جدول جرد الأصناف (جمع تلقائي)</h3>
-              <button class="btn btn-outline btn-sm" type="button" onclick="addDynamicRow('INV_COUNT')">+ إضافة صنف</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الصنف</th>
-                    <th>الوحدة</th>
-                    <th>الرصيد الدفتري</th>
-                    <th>الرصيد الفعلي</th>
-                    <th>الفرق</th>
-                    <th>حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="dynRowsBody"></tbody>
-              </table>
-            </div>
-            <div id="dynTotalsBar" class="totals-bar"></div>
-          </div>
-        `;
-        addDynamicRow('INV_COUNT');
-        return;
-      }
-
-      if (type === 'INV_REQUEST') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات طلب المواد</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>الأولوية</label>
-                <select id="fPriority" class="control">
-                  <option value="عادي">عادي</option>
-                  <option value="عاجل">عاجل</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>ملاحظات التشغيل</label>
-                <input id="fNotes" class="control" type="text" placeholder="وقت الحاجة أو ملاحظات" />
-              </div>
-            </div>
-            <div class="section-head">
-              <h3>جدول الأصناف المطلوبة (جمع تلقائي)</h3>
-              <button class="btn btn-outline btn-sm" type="button" onclick="addDynamicRow('INV_REQUEST')">+ إضافة صنف</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الصنف</th>
-                    <th>الوحدة</th>
-                    <th>الرصيد الحالي</th>
-                    <th>الكمية المطلوبة</th>
-                    <th>حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="dynRowsBody"></tbody>
-              </table>
-            </div>
-            <div id="dynTotalsBar" class="totals-bar"></div>
-          </div>
-        `;
-        addDynamicRow('INV_REQUEST');
-        return;
-      }
-
-      if (type === 'DAILY_CLOSING') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات إغلاق الجردية اليومي (${CURRENCY})</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>الوردية</label>
-                <select id="fShift" class="control" onchange="syncDepartmentAndTitle()">
-                  <option value="صباحية">صباحية</option>
-                  <option value="مسائية">مسائية</option>
-                  <option value="ليلية">ليلية</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>رصيد بداية الوردية (${CURRENCY})</label>
-                <input id="fOpeningCash" class="control" type="number" step="100" value="0" oninput="recalculateAll()" />
-              </div>
-              <div class="field">
-                <label>مبيعات / مقبوضات نقدية (${CURRENCY})</label>
-                <input id="fCashSales" class="control" type="number" step="100" value="0" oninput="recalculateAll()" />
-              </div>
-              <div class="field">
-                <label>مبيعات شبكة / إلكتروني (${CURRENCY})</label>
-                <input id="fCardSales" class="control" type="number" step="100" value="0" oninput="recalculateAll()" />
-              </div>
-              <div class="field">
-                <label>النقد الفعلي المعدود (${CURRENCY})</label>
-                <input id="fActualCash" class="control" type="number" step="100" value="0" oninput="recalculateAll()" />
-              </div>
-              <div class="field">
-                <label>مبرر الزيادة أو العجز (إن وُجد)</label>
-                <input id="fNotes" class="control" type="text" placeholder="توضيح أي فرق نقدي" />
-              </div>
-            </div>
-            <div id="dynTotalsBar" class="totals-bar"></div>
-          </div>
-        `;
-        recalculateAll();
-        return;
-      }
-
-      if (type === 'PAYMENT_VOUCHER') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات طلب سند الصرف (${CURRENCY})</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>المبلغ (${CURRENCY})</label>
-                <input id="fAmount" class="control" type="number" step="100" min="0" value="0" />
-              </div>
-              <div class="field">
-                <label>نوع الصرف</label>
-                <select id="fExpenseType" class="control">
-                  <option value="تشغيلي">تشغيلي</option>
-                  <option value="صيانة">صيانة</option>
-                  <option value="مشتريات فورية">مشتريات فورية</option>
-                  <option value="نقل وتوصيل">نقل وتوصيل</option>
-                  <option value="أخرى">أخرى</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>المستلم</label>
-                <input id="fRecipient" class="control" type="text" required placeholder="اسم الجهة أو الشخص المستلم" />
-              </div>
-            </div>
-            <div class="field">
-              <label>البيان</label>
-              <textarea id="fNotes" class="control" placeholder="تفاصيل الصرف..."></textarea>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (type === 'RECEIPT_VOUCHER') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات طلب سند القبض (${CURRENCY})</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>المبلغ (${CURRENCY})</label>
-                <input id="fAmount" class="control" type="number" step="100" min="0" value="0" />
-              </div>
-              <div class="field">
-                <label>الدافع / مصدر المقبوضات</label>
-                <input id="fPayer" class="control" type="text" required placeholder="اسم الدافع أو الجهة" />
-              </div>
-              <div class="field">
-                <label>طريقة القبض</label>
-                <select id="fPaymentMethod" class="control">
-                  <option value="نقداً">نقداً</option>
-                  <option value="شبكة">شبكة</option>
-                  <option value="تحويل بنكي">تحويل بنكي</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label>البيان</label>
-              <textarea id="fNotes" class="control" placeholder="سبب القبض..."></textarea>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (type === 'CUSTODY_SETTLEMENT') {
-        container.innerHTML = `
-          <div class="section-box">
-            <div class="section-head"><h3>بيانات تسوية العهدة (${CURRENCY})</h3></div>
-            <div class="form-grid">
-              <div class="field">
-                <label>قيمة العهدة الأصلية (${CURRENCY})</label>
-                <input id="fCustodyAmount" class="control" type="number" step="100" value="0" oninput="recalculateAll()" />
-              </div>
-              <div class="field">
-                <label>المبلغ المردود نقداً (${CURRENCY})</label>
-                <input id="fReturnedCash" class="control" type="number" step="100" value="0" oninput="recalculateAll()" />
-              </div>
-              <div class="field">
-                <label>ملاحظات التسوية</label>
-                <input id="fNotes" class="control" type="text" placeholder="رقم العهدة أو ملاحظات" />
-              </div>
-            </div>
-            <div class="section-head">
-              <h3>بنود المصروفات ضمن العهدة (جمع تلقائي)</h3>
-              <button class="btn btn-outline btn-sm" type="button" onclick="addDynamicRow('CUSTODY_SETTLEMENT')">+ إضافة بند صرف</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>البيان</th>
-                    <th>القسم</th>
-                    <th>المبلغ (${CURRENCY})</th>
-                    <th>فاتورة مرفقة</th>
-                    <th>حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="dynRowsBody"></tbody>
-              </table>
-            </div>
-            <div id="dynTotalsBar" class="totals-bar"></div>
-          </div>
-        `;
-        addDynamicRow('CUSTODY_SETTLEMENT');
-      }
+    function escapeAttr(str) {
+      return String(str || '').replace(/"/g, '&quot;');
     }
 
-    function addDynamicRow(type) {
-      const tbody = document.getElementById('dynRowsBody');
-      if (!tbody) return;
-      const tr = document.createElement('tr');
-
-      if (type === 'INV_RECEIVE') {
-        tr.innerHTML = `
-          <td><input class="control r-item" type="text" placeholder="اسم الصنف" /></td>
-          <td><input class="control r-unit" type="text" value="حبة" style="width:85px" /></td>
-          <td><input class="control r-ordered" type="number" step="0.01" value="0" style="width:95px" oninput="recalculateAll()" /></td>
-          <td><input class="control r-received" type="number" step="0.01" value="0" style="width:95px" oninput="recalculateAll()" /></td>
-          <td class="r-diff">0</td>
-          <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); recalculateAll();">×</button></td>
-        `;
-      } else if (type === 'INV_COUNT') {
-        tr.innerHTML = `
-          <td><input class="control r-item" type="text" placeholder="اسم الصنف" /></td>
-          <td><input class="control r-unit" type="text" value="حبة" style="width:85px" /></td>
-          <td><input class="control r-book" type="number" step="0.01" value="0" style="width:95px" oninput="recalculateAll()" /></td>
-          <td><input class="control r-actual" type="number" step="0.01" value="0" style="width:95px" oninput="recalculateAll()" /></td>
-          <td class="r-diff">0</td>
-          <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); recalculateAll();">×</button></td>
-        `;
-      } else if (type === 'INV_REQUEST') {
-        tr.innerHTML = `
-          <td><input class="control r-item" type="text" placeholder="اسم الصنف" /></td>
-          <td><input class="control r-unit" type="text" value="حبة" style="width:85px" /></td>
-          <td><input class="control r-current" type="number" step="0.01" value="0" style="width:95px" oninput="recalculateAll()" /></td>
-          <td><input class="control r-requested" type="number" step="0.01" value="0" style="width:95px" oninput="recalculateAll()" /></td>
-          <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); recalculateAll();">×</button></td>
-        `;
-      } else if (type === 'CUSTODY_SETTLEMENT') {
-        tr.innerHTML = `
-          <td><input class="control r-desc" type="text" placeholder="بيان المصروف" /></td>
-          <td>
-            <select class="control r-dept">
-              <option value="FLOOR">الصالة</option>
-              <option value="BAR">البار</option>
-              <option value="KITCHEN">المطبخ</option>
-              <option value="ADMIN">الإدارة</option>
-            </select>
-          </td>
-          <td><input class="control r-amount" type="number" step="100" value="0" style="width:120px" oninput="recalculateAll()" /></td>
-          <td><input class="r-inv" type="checkbox" checked /></td>
-          <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); recalculateAll();">×</button></td>
-        `;
-      }
-
-      tbody.appendChild(tr);
-      recalculateAll();
+    function formatDateShort(val) {
+      if (!val) return '—';
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return String(val).slice(0, 10);
+      return d.toISOString().slice(0, 10);
     }
 
-    function collectRowsAndFormData() {
-      const meta = getSelectedFormMeta();
-      const type = meta.docType;
-      const formData = {};
-      const val = (id) => {
-        const el = document.getElementById(id);
-        return el ? el.value : '';
-      };
-
-      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(type)) {
-        formData.requestKind = meta.requestKind;
-        formData.requestDate = val('fReqDate');
-        formData.notes = val('fNotes');
-      } else if (type === 'POLICY_ACK') {
-        formData.employeeFullName = val('fAckEmployeeName').trim();
-        formData.jobTitle = val('fAckJobTitle').trim();
-        formData.ackDate = val('fAckDate');
-        formData.policyAgreed = Boolean(document.getElementById('fAckAgreed') && document.getElementById('fAckAgreed').checked);
-      } else if (type === 'FAULT_REPORT') {
-        formData.equipment = val('fEquipment');
-        formData.severity = val('fSeverity');
-        formData.notes = val('fNotes');
-      } else if (type === 'INV_RECEIVE') {
-        formData.supplier = val('fSupplier');
-        formData.invoiceNo = val('fInvoiceNo');
-        formData.rows = Array.from(document.querySelectorAll('#dynRowsBody tr')).map(tr => ({
-          itemName: tr.querySelector('.r-item').value.trim(),
-          unit: tr.querySelector('.r-unit').value.trim(),
-          orderedQty: num(tr.querySelector('.r-ordered').value),
-          receivedQty: num(tr.querySelector('.r-received').value)
-        }));
-      } else if (type === 'INV_COUNT') {
-        formData.countType = val('fCountType');
-        formData.notes = val('fNotes');
-        formData.rows = Array.from(document.querySelectorAll('#dynRowsBody tr')).map(tr => ({
-          itemName: tr.querySelector('.r-item').value.trim(),
-          unit: tr.querySelector('.r-unit').value.trim(),
-          bookQty: num(tr.querySelector('.r-book').value),
-          actualQty: num(tr.querySelector('.r-actual').value)
-        }));
-      } else if (type === 'INV_REQUEST') {
-        formData.priority = val('fPriority');
-        formData.notes = val('fNotes');
-        formData.rows = Array.from(document.querySelectorAll('#dynRowsBody tr')).map(tr => ({
-          itemName: tr.querySelector('.r-item').value.trim(),
-          unit: tr.querySelector('.r-unit').value.trim(),
-          currentQty: num(tr.querySelector('.r-current').value),
-          requestedQty: num(tr.querySelector('.r-requested').value)
-        }));
-      } else if (type === 'DAILY_CLOSING') {
-        formData.shift = val('fShift');
-        formData.openingCash = num(val('fOpeningCash'));
-        formData.cashSales = num(val('fCashSales'));
-        formData.cardSales = num(val('fCardSales'));
-        formData.actualCash = num(val('fActualCash'));
-        formData.notes = val('fNotes');
-      } else if (type === 'PAYMENT_VOUCHER') {
-        formData.amount = num(val('fAmount'));
-        formData.expenseType = val('fExpenseType');
-        formData.recipient = val('fRecipient');
-        formData.notes = val('fNotes');
-      } else if (type === 'RECEIPT_VOUCHER') {
-        formData.amount = num(val('fAmount'));
-        formData.payer = val('fPayer');
-        formData.paymentMethod = val('fPaymentMethod');
-        formData.notes = val('fNotes');
-      } else if (type === 'CUSTODY_SETTLEMENT') {
-        formData.custodyAmount = num(val('fCustodyAmount'));
-        formData.returnedCash = num(val('fReturnedCash'));
-        formData.notes = val('fNotes');
-        formData.rows = Array.from(document.querySelectorAll('#dynRowsBody tr')).map(tr => ({
-          description: tr.querySelector('.r-desc').value.trim(),
-          department: tr.querySelector('.r-dept').value,
-          amount: num(tr.querySelector('.r-amount').value),
-          hasInvoice: tr.querySelector('.r-inv').checked
-        }));
-      }
-
-      return formData;
-    }
-
-    function recalculateAll() {
-      const meta = getSelectedFormMeta();
-      const type = meta.docType;
-      const formData = collectRowsAndFormData();
-      const computed = computeLocalTotals(type, formData);
-      const bar = document.getElementById('dynTotalsBar');
-      if (!bar) return;
-
-      if (type === 'INV_RECEIVE') {
-        document.querySelectorAll('#dynRowsBody tr').forEach((tr, idx) => {
-          const d = computed.rows[idx] ? computed.rows[idx].diffQty : 0;
-          const cell = tr.querySelector('.r-diff');
-          cell.textContent = d;
-          cell.className = 'r-diff ' + (d > 0 ? 'pos-diff' : d < 0 ? 'neg-diff' : '');
-        });
-        bar.innerHTML = `
-          <span>عدد الأصناف: <strong>${computed.totals.itemsCount}</strong></span>
-          <span>إجمالي المطلوب: <strong>${computed.totals.totalOrdered}</strong></span>
-          <span>إجمالي المستلم: <strong>${computed.totals.totalReceived}</strong></span>
-          <span>صافي الفرق: <strong>${computed.totals.totalDiff}</strong></span>
-        `;
-      } else if (type === 'INV_COUNT') {
-        document.querySelectorAll('#dynRowsBody tr').forEach((tr, idx) => {
-          const d = computed.rows[idx] ? computed.rows[idx].diffQty : 0;
-          const cell = tr.querySelector('.r-diff');
-          cell.textContent = d;
-          cell.className = 'r-diff ' + (d > 0 ? 'pos-diff' : d < 0 ? 'neg-diff' : '');
-        });
-        bar.innerHTML = `
-          <span>عدد الأصناف: <strong>${computed.totals.itemsCount}</strong></span>
-          <span>مجموع الدفتري: <strong>${computed.totals.totalBook}</strong></span>
-          <span>مجموع الفعلي: <strong>${computed.totals.totalActual}</strong></span>
-          <span>صافي الفروقات: <strong>${computed.totals.netVariance}</strong></span>
-        `;
-      } else if (type === 'INV_REQUEST') {
-        bar.innerHTML = `
-          <span>عدد الأصناف: <strong>${computed.totals.itemsCount}</strong></span>
-          <span>مجموع الأرصدة الحالية: <strong>${computed.totals.totalCurrent}</strong></span>
-          <span>إجمالي الكميات المطلوبة: <strong>${computed.totals.totalRequested}</strong></span>
-        `;
-      } else if (type === 'CUSTODY_SETTLEMENT') {
-        bar.innerHTML = `
-          <span>قيمة العهدة: <strong>${fmtMoney(computed.totals.custodyAmount)}</strong></span>
-          <span>إجمالي المصروفات: <strong>${fmtMoney(computed.totals.totalExpenses)}</strong></span>
-          <span>المردود نقداً: <strong>${fmtMoney(computed.totals.returnedCash)}</strong></span>
-          <span>الرصيد المتبقي / المستحق: <strong>${fmtMoney(computed.totals.balanceDue)}</strong></span>
-        `;
-      } else if (type === 'DAILY_CLOSING') {
-        bar.innerHTML = `
-          <span>إجمالي التحصيلات (نقد + شبكة): <strong>${fmtMoney(computed.totals.totalCollections)}</strong></span>
-          <span>النقد المتوقع في الدرج: <strong>${fmtMoney(computed.totals.expectedCash)}</strong></span>
-          <span>النقد الفعلي: <strong>${fmtMoney(computed.totals.actualCash)}</strong></span>
-          <span>الفرق النقدي: <strong>${fmtMoney(computed.totals.cashVariance)}</strong></span>
-        `;
-      }
-    }
-
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function submitCreateDocument(e) {
-      e.preventDefault();
-      const btn = document.getElementById('submitDocBtn');
-      btn.disabled = true;
-      try {
-        syncDepartmentAndTitle();
-        const meta = getSelectedFormMeta();
-        const docType = meta.docType;
-        const department = document.getElementById('docDepartmentSelect').value;
-        const title = document.getElementById('docTitleInput').value.trim();
-        const formData = collectRowsAndFormData();
-
-        const fileInput = document.getElementById('docAttachmentInput');
-        let attachmentBase64 = '';
-        let attachmentName = '';
-        let attachmentMimeType = '';
-
-        if (fileInput.files && fileInput.files[0]) {
-          const f = fileInput.files[0];
-          attachmentName = f.name;
-          attachmentMimeType = f.type || 'application/octet-stream';
-          attachmentBase64 = await readFileAsBase64(f);
-        }
-
-        const res = await apiCall('createDocument', {
-          docType, department, title, formData,
-          attachmentBase64, attachmentName, attachmentMimeType
-        });
-
-        showToast(res.message || 'تم حفظ المستند بنجاح.', 'success');
-        fileInput.value = '';
-        onDocFormContextChange();
-        await refreshAllData();
-        switchTab('documents');
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function refreshAllData() {
-      try {
-        const [dash, list] = await Promise.all([
-          apiCall('getDashboardData'),
-          apiCall('listDocuments')
-        ]);
-        state.documents = list.documents || [];
-        const st = dash.stats || {};
-        document.getElementById('statTotal').textContent = st.totalVisible ?? state.documents.length;
-        document.getElementById('statPending').textContent = st.pendingCount ?? 0;
-        document.getElementById('statApproved').textContent = st.approvedCount ?? 0;
-        document.getElementById('statArchived').textContent = st.archivedCount ?? 0;
-        document.getElementById('statActiveDisc').textContent = st.activeDisciplinaryCount ?? 0;
-
-        renderRecentDocs(dash.recentDocuments || state.documents.slice(0, 8));
-        renderDocumentsTable();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function formatDocSummary(doc) {
-      const t = doc.totals || {};
-      if (doc.docType === 'POLICY_ACK') {
-        const p = doc.payload || {};
-        return `الموظف: ${p.employeeFullName || doc.createdByName} | المسمى: ${p.jobTitle || '—'} | التاريخ: ${p.ackDate || '—'}`;
-      }
-      if (['SICK_LEAVE', 'PERMISSION', 'ADMIN_REQUEST'].includes(doc.docType)) {
-        const p = doc.payload || {};
-        const kind = p.requestKind || (DOC_TYPE_LABELS[doc.docType] || doc.docType);
-        const dt = p.requestDate || '—';
-        const txt = p.notes || '—';
-        return `${kind} | التاريخ: ${dt} | البيان: ${txt}`;
-      }
-      if (doc.docType === 'PAYMENT_VOUCHER' || doc.docType === 'RECEIPT_VOUCHER') {
-        return fmtMoney(t.amount || 0);
-      }
-      if (doc.docType === 'DAILY_CLOSING') {
-        return 'تحصيل: ' + fmtMoney(t.totalCollections || 0) + ' | فرق: ' + fmtMoney(t.cashVariance || 0);
-      }
-      if (doc.docType === 'CUSTODY_SETTLEMENT') {
-        return 'مصروفات: ' + fmtMoney(t.totalExpenses || 0) + ' | متبقي: ' + fmtMoney(t.balanceDue || 0);
-      }
-      if (['INV_RECEIVE', 'INV_COUNT', 'INV_REQUEST'].includes(doc.docType)) {
-        return 'عدد الأصناف: ' + (t.itemsCount || 0);
-      }
-      return '—';
-    }
-
-    function renderRecentDocs(docs) {
-      const body = document.getElementById('recentDocsBody');
-      if (!docs.length) {
-        body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد مستندات متاحة حالياً.</td></tr>';
-        return;
-      }
-      body.innerHTML = docs.map(d => `
-        <tr>
-          <td><strong>${d.docCode}</strong></td>
-          <td>${(d.payload && d.payload.requestKind) || DOC_TYPE_LABELS[d.docType] || d.docType}</td>
-          <td>${d.title}</td>
-          <td>${DEPT_LABELS[d.department] || d.department}</td>
-          <td>${d.createdByName}</td>
-          <td><span class="badge b-${d.status}">${STATUS_LABELS[d.status] || d.status}</span></td>
-          <td><button class="btn btn-outline btn-sm" type="button" onclick="openDocModal('${d.docId}')">عرض</button></td>
-        </tr>
-      `).join('');
-    }
-
-    function renderDocumentsTable() {
-      const q = (document.getElementById('filterQuery').value || '').trim().toLowerCase();
-      const fType = document.getElementById('filterType').value;
-      const fStatus = document.getElementById('filterStatus').value;
-      const fDept = document.getElementById('filterDept').value;
-
-      const filtered = state.documents.filter(d => {
-        if (fType !== 'ALL' && d.docType !== fType) return false;
-        if (fStatus !== 'ALL' && d.status !== fStatus) return false;
-        if (fDept !== 'ALL' && String(d.department).toUpperCase() !== fDept) return false;
-        if (q) {
-          const hay = `${d.docCode} ${d.title} ${d.createdByName}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const body = document.getElementById('documentsTableBody');
-      if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد نتائج مطابقة.</td></tr>';
-        return;
-      }
-
-      body.innerHTML = filtered.map(d => `
-        <tr>
-          <td><strong>${d.docCode}</strong></td>
-          <td>${(d.payload && d.payload.requestKind) || DOC_TYPE_LABELS[d.docType] || d.docType}</td>
-          <td>${d.title}</td>
-          <td>${DEPT_LABELS[d.department] || d.department}</td>
-          <td>${d.createdByName}</td>
-          <td>${formatDocSummary(d)}</td>
-          <td><span class="badge b-${d.status}">${STATUS_LABELS[d.status] || d.status}</span></td>
-          <td><button class="btn btn-outline btn-sm" type="button" onclick="openDocModal('${d.docId}')">تفاصيل وطباعة</button></td>
-        </tr>
-      `).join('');
-    }
-
-    function openDocModal(docId) {
-      const doc = state.documents.find(d => d.docId === docId);
-      if (!doc) return;
-
-      let ackBoxHtml = '';
-      if (doc.docType === 'POLICY_ACK') {
-        const p = doc.payload || {};
-        ackBoxHtml = `
-          <div class="print-cert-box">
-            <div class="section-head" style="margin-bottom:8px;">
-              <h3 style="margin:0;">إقرار رسمي بالعلم والموافقة والالتزام — Cairo Café</h3>
-              <span class="badge b-APPROVED">${doc.docCode}</span>
-            </div>
-            <p style="margin:0 0 8px;font-size:13px;">
-              أقر أنا الموقع أدناه بأنني اطلعت وفهمت جميع بنود اللائحة الداخلية للحوافز والمكافآت والجزاءات التأديبية الخاصة بـ <strong>Cairo Café</strong> وفق قانون العمل لجمهورية أوزبكستان، وأوافق على الالتزام بها.
-            </p>
-            <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">
-              Я подтверждаю ознакомление и согласие с Положением о внутреннем поощрении и дисциплинарных взысканиях Cairo Café.
-            </p>
-            <div class="print-sign-grid">
-              <div><strong>اسم الموظف:</strong> ${p.employeeFullName || doc.createdByName}</div>
-              <div><strong>المسمى الوظيفي:</strong> ${p.jobTitle || '—'}</div>
-              <div><strong>تاريخ التوقيع:</strong> ${p.ackDate || '—'}</div>
-              <div><strong>حالة الإقرار:</strong> ${p.policyAgreed ? 'موافق وملتزم' : 'غير مؤكد'}</div>
-            </div>
-          </div>
-        `;
-      }
-
-      const rows = Array.isArray(doc.payload && doc.payload.rows) ? doc.payload.rows : [];
-      let rowsHtml = '';
-      if (rows.length) {
-        rowsHtml = `
-          <div class="section-box">
-            <div class="section-head"><h3>البنود والأسطر</h3></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr>${Object.keys(rows[0]).map(k => `<th>${k}</th>`).join('')}</tr></thead>
-                <tbody>${rows.map(r => `<tr>${Object.values(r).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-
-      const canApprove = state.permissions && state.permissions.canApprove;
-      const reviewActionsHtml = canApprove ? `
-        <div class="section-box no-print">
-          <div class="section-head"><h3>اعتماد / رفض / أرشفة المستند</h3></div>
-          <div class="field" style="margin-bottom: 10px;">
-            <label>ملاحظة المراجعة</label>
-            <input id="modalReviewNote" class="control" type="text" value="${doc.reviewNote || ''}" placeholder="ملاحظة اختيارية..." />
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <button class="btn btn-success btn-sm" type="button" onclick="changeDocStatus('${doc.docId}', 'APPROVED')">اعتماد</button>
-            <button class="btn btn-danger btn-sm" type="button" onclick="changeDocStatus('${doc.docId}', 'REJECTED')">رفض</button>
-            <button class="btn btn-warn btn-sm" type="button" onclick="changeDocStatus('${doc.docId}', 'ARCHIVED')">أرشفة</button>
-          </div>
-        </div>
-      ` : '';
-
-      document.getElementById('docModalContent').innerHTML = `
-        <div class="section-head">
-          <div>
-            <h2 class="card-title" style="margin:0">${doc.title} (${doc.docCode})</h2>
-            <p class="card-sub" style="margin:0">${(doc.payload && doc.payload.requestKind) || DOC_TYPE_LABELS[doc.docType] || doc.docType} • القسم: ${DEPT_LABELS[doc.department] || doc.department}</p>
-          </div>
-          <span class="badge b-${doc.status}">${STATUS_LABELS[doc.status] || doc.status}</span>
-        </div>
-
-        <p><strong>المنشئ:</strong> ${doc.createdByName} | <strong>المراجع:</strong> ${doc.reviewedBy || '—'}</p>
-        <p><strong>الملخص:</strong> ${formatDocSummary(doc)}</p>
-        ${ackBoxHtml}
-        ${rowsHtml}
-        ${reviewActionsHtml}
-
-        <div class="no-print" style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
-          <button class="btn btn-outline" type="button" onclick="window.print()">طباعة المستند</button>
-          <button class="btn btn-primary" type="button" onclick="closeDocModal()">إغلاق</button>
-        </div>
+    async function refreshDashboard() {
+      const res = await callApi('getDashboardData');
+      const s = res.stats || {};
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-box"><div class="muted">إجمالي المستندات الظاهرة</div><div class="stat-num">${s.totalVisible || 0}</div></div>
+        <div class="stat-box"><div class="muted">قيد الاعتماد</div><div class="stat-num">${s.pendingCount || 0}</div></div>
+        <div class="stat-box"><div class="muted">معتمدة</div><div class="stat-num">${s.approvedCount || 0}</div></div>
+        <div class="stat-box"><div class="muted">جزاءات سارية</div><div class="stat-num">${s.activeDisciplinaryCount || 0}</div></div>
       `;
 
-      document.getElementById('docModal').classList.add('open');
+      const tbody = document.getElementById('recentDocsBody');
+      const docs = res.recentDocuments || [];
+      tbody.innerHTML = docs.length ? docs.map(d => `
+        <tr>
+          <td>${escapeHtml(d.docCode)}</td>
+          <td>${escapeHtml(d.title)}</td>
+          <td>${escapeHtml(DOC_TYPE_LABELS[d.docType] || d.docType)}</td>
+          <td>${escapeHtml(d.department)}</td>
+          <td>${escapeHtml(d.status)}</td>
+          <td>${renderDriveLinkHtml(d.attachmentUrl, d.attachmentName)}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="muted">لا توجد مستندات بعد.</td></tr>';
     }
 
-    function closeDocModal() { document.getElementById('docModal').classList.remove('open'); }
-
-    async function changeDocStatus(docId, status) {
-      try {
-        const reviewNote = (document.getElementById('modalReviewNote') || {}).value || '';
-        const res = await apiCall('updateDocumentStatus', { docId, status, reviewNote });
-        showToast(res.message || 'تم تحديث الحالة.', 'success');
-        closeDocModal();
-        await refreshAllData();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    // الجزاءات والمخالفات
-    async function loadDisciplinary() {
-      try {
-        if (state.permissions.canManageDisciplinary && !state.users.length) {
-          const uRes = await apiCall('listUsers');
-          state.users = uRes.users || [];
+    async function refreshDocuments() {
+      const res = await callApi('listDocuments', {
+        filters: {
+          docType: document.getElementById('filterDocType').value,
+          status: document.getElementById('filterStatus').value,
+          query: document.getElementById('filterQuery').value
         }
-        const empSelect = document.getElementById('discEmployeeSelect');
-        if (state.users.length) {
-          empSelect.innerHTML = state.users.map(u => `<option value="${u.userId}">${u.name} (${u.username})</option>`).join('');
-        }
+      });
+      state.documents = res.documents || [];
+      const canApprove = Boolean(state.session && state.session.permissions && state.session.permissions.canApprove);
 
-        const res = await apiCall('listDisciplinary');
-        state.disciplinary = res.cases || [];
-        const body = document.getElementById('disciplinaryTableBody');
-        if (!state.disciplinary.length) {
-          body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد قرارات تأديبية مسجلة.</td></tr>';
-          return;
-        }
-        body.innerHTML = state.disciplinary.map(c => `
-          <tr>
-            <td><strong>${c.caseCode}</strong></td>
-            <td>${c.employeeName}</td>
-            <td>${c.violationLabel}</td>
-            <td>${PENALTY_LABELS[c.penaltyType] || c.penaltyType} ${c.revoked ? '(مرفوع)' : ''}</td>
-            <td>${fmtMoney(c.fineAmountUzs)}</td>
-            <td>${fmtMoney(c.damageCompensationUzs)}</td>
-            <td>${new Date(c.activeUntil).toLocaleDateString('ar-EG')}</td>
-            <td>
-              ${(state.permissions.canManageDisciplinary && !c.revoked)
-                ? `<button class="btn btn-outline btn-sm" type="button" onclick="revokeDisc('${c.caseId}')">رفع الجزاء</button>`
-                : '—'}
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
+      document.getElementById('docsTableBody').innerHTML = state.documents.length ? state.documents.map(d => `
+        <tr>
+          <td>${escapeHtml(d.docCode)}</td>
+          <td>${escapeHtml(d.title)}</td>
+          <td>${escapeHtml(d.createdByName)}</td>
+          <td>${escapeHtml(d.department)}</td>
+          <td>${escapeHtml(d.status)}</td>
+          <td>${renderDriveLinkHtml(d.attachmentUrl, d.attachmentName)}</td>
+          <td>
+            <button class="secondary sm" onclick="openDocDetails('${escapeAttr(d.docId)}')">تفاصيل</button>
+            ${canApprove ? `
+              <button class="sm" onclick="changeDocStatus('${escapeAttr(d.docId)}', 'APPROVED')">اعتماد</button>
+              <button class="danger sm" onclick="changeDocStatus('${escapeAttr(d.docId)}', 'REJECTED')">رفض</button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="muted">لا توجد نتائج مطابقة.</td></tr>';
     }
 
-    async function submitDisciplinary(e) {
-      e.preventDefault();
-      try {
-        const payload = {
-          employeeUserId: document.getElementById('discEmployeeSelect').value,
-          violationCode: document.getElementById('discViolationCode').value,
-          occurrenceCount: parseInt(document.getElementById('discOccurrenceCount').value || '1', 10),
-          violationLabel: document.getElementById('discViolationLabel').value.trim(),
-          violationCategory: document.getElementById('discCategory').value,
-          penaltyType: document.getElementById('discPenaltyType').value,
-          finePct: num(document.getElementById('discFinePct').value),
-          damageCompensationUzs: num(document.getElementById('discDamageUzs').value),
-          incidentDate: document.getElementById('discIncidentDate').value,
-          discoveryDate: document.getElementById('discDiscoveryDate').value,
-          decisionDate: document.getElementById('discDecisionDate').value,
-          isGrossViolation: document.getElementById('discGross').checked,
-          writtenExplanationProvided: document.getElementById('discExplanation').checked,
-          twoWitnessesAct: document.getElementById('discWitnesses').checked
-        };
-        const res = await apiCall('createDisciplinaryAction', payload);
-        showToast(res.message || 'تم تسجيل القرار.', 'success');
-        await loadDisciplinary();
-        await refreshAllData();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
+    window.openDocDetails = function(docId) {
+      const d = state.documents.find(x => x.docId === docId);
+      if (!d) return;
+      const modal = document.getElementById('docModal');
+      document.getElementById('docModalContent').innerHTML = `
+        <h3>تفاصيل المستند: ${escapeHtml(d.docCode)}</h3>
+        <p><strong>العنوان:</strong> ${escapeHtml(d.title)}</p>
+        <p><strong>النوع:</strong> ${escapeHtml(DOC_TYPE_LABELS[d.docType] || d.docType)} | <strong>القسم:</strong> ${escapeHtml(d.department)} | <strong>الحالة:</strong> ${escapeHtml(d.status)}</p>
+        <p><strong>المنشئ:</strong> ${escapeHtml(d.createdByName)}</p>
+        <p><strong>المرفق (Google Drive):</strong> ${renderDriveLinkHtml(d.attachmentUrl, d.attachmentName)}</p>
+        <p><strong>ملاحظات / تفاصيل:</strong><br/>${escapeHtml((d.payload && d.payload.notes) || '')}</p>
+        <div style="text-align:left; margin-top:12px;">
+          <button class="secondary" onclick="document.getElementById('docModal').classList.add('hidden')">إغلاق</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    };
 
-    async function revokeDisc(caseId) {
+    window.changeDocStatus = async function(docId, status) {
       try {
-        const res = await apiCall('revokeDisciplinaryAction', { caseId, revokeReason: 'التزام الموظف وحسن السلوك' });
-        showToast(res.message || 'تم رفع الجزاء.', 'success');
-        await loadDisciplinary();
-        await refreshAllData();
+        await callApi('updateDocumentStatus', { docId, status, reviewNote: '' });
+        showNotice('تم تحديث حالة المستند إلى ' + status, 'ok');
+        await refreshDocuments();
+        await refreshDashboard();
       } catch (err) {
-        showToast(err.message, 'error');
+        showNotice(err.message, 'err');
       }
-    }
+    };
 
-    // الحوافز الشهرية
-    async function submitCalculateIncentives(e) {
-      e.preventDefault();
-      try {
-        const payload = {
-          monthKey: document.getElementById('incMonthKey').value,
-          monthlyTargetUzs: num(document.getElementById('incTargetUzs').value),
-          actualSalesUzs: num(document.getElementById('incActualUzs').value),
-          bonusRatePct: num(document.getElementById('incRatePct').value)
-        };
-        const res = await apiCall('calculateMonthlyIncentives', payload);
-        document.getElementById('incentivesResultBox').classList.remove('hidden');
-        document.getElementById('incentivesSummaryBar').innerHTML = `
-          <span>تحقيق المستهدف: <strong>${res.targetAchieved ? 'نعم (100%+)' : 'لا'}</strong></span>
-          <span>صافي الزيادة فوق المستهدف: <strong>${fmtMoney(res.netOverTargetUzs)}</strong></span>
-          <span>مجمع حافز المبيعات: <strong>${fmtMoney(res.bonusPoolUzs)}</strong></span>
-        `;
-        document.getElementById('incentivesTableBody').innerHTML = (res.members || []).map(m => `
-          <tr>
-            <td>${m.name}</td>
-            <td>${(m.groups || []).join(' ، ')}</td>
-            <td>${m.score}</td>
-            <td>${m.tier}</td>
-            <td>${m.hasActivePenalty ? 'نعم' : 'لا'}</td>
-            <td>${m.eligibleForTargetBonus ? 'مستحق' : 'غير مستحق'}</td>
-            <td><strong>${fmtMoney(m.targetBonusUzs)}</strong></td>
-          </tr>
-        `).join('');
-        showToast('تم احتساب الحوافز الشهرية بنجاح.', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    // المستخدمون
-    async function loadUsers() {
-      try {
-        const res = await apiCall('listUsers');
+    async function loadUsersForSelects() {
+      if (state.session && state.session.permissions && state.session.permissions.canManageUsers) {
+        const res = await callApi('listUsers');
         state.users = res.users || [];
         document.getElementById('usersTableBody').innerHTML = state.users.map(u => `
           <tr>
-            <td>${u.name}</td>
-            <td><strong>${u.username}</strong></td>
-            <td>${(u.allGroups || []).join(' ، ')}</td>
-            <td>${DEPT_LABELS[u.inventoryScope] || u.inventoryScope}</td>
-            <td>${fmtMoney(u.avgMonthlySalary || 0)}</td>
-            <td>${u.active ? 'نشط' : 'معطّل'}</td>
+            <td>${escapeHtml(u.userId)}</td>
+            <td>${escapeHtml(u.name)}</td>
+            <td>${escapeHtml(u.username)}</td>
+            <td>${escapeHtml((u.allGroups || []).join(', '))}</td>
+            <td>${escapeHtml(u.inventoryScope || 'NONE')}</td>
+            <td>${Number(u.avgMonthlySalary || 0).toLocaleString('en-US')} UZS</td>
           </tr>
         `).join('');
-      } catch (err) {
-        showToast(err.message, 'error');
+      } else {
+        state.users = getDemoDb().users;
       }
+
+      const empSel = document.getElementById('discEmployeeSelect');
+      empSel.innerHTML = state.users.map(u => `<option value="${escapeAttr(u.userId)}">${escapeHtml(u.name)} (${escapeHtml(u.username)})</option>`).join('');
     }
 
-    async function submitUpsertUser(e) {
-      e.preventDefault();
+    function populateViolationsSelect() {
+      const sel = document.getElementById('discViolationSelect');
+      sel.innerHTML = state.violations.map(v => `<option value="${escapeAttr(v.code)}">${escapeHtml(v.label)}</option>`).join('');
+      renderTierRuleBanner();
+    }
+
+    async function refreshDisciplinary() {
+      const res = await callApi('listDisciplinary');
+      state.disciplinary = res.cases || [];
+      document.getElementById('discTableBody').innerHTML = state.disciplinary.length ? state.disciplinary.map(c => `
+        <tr>
+          <td>${escapeHtml(c.caseCode)}</td>
+          <td>${escapeHtml(c.employeeName)}</td>
+          <td>${escapeHtml(c.violationLabel)}<br/><span class="muted">التكرار: ${escapeHtml(c.occurrenceCount)}</span></td>
+          <td>
+            ${escapeHtml(c.penaltyType)} (${escapeHtml(c.finePct)}%)<br/>
+            <strong>${Number(c.fineAmountUzs || 0).toLocaleString('en-US')} UZS</strong>
+            ${c.employeeAcknowledgedFullFine ? '<br/><span class="muted">إقرار بالغرامة الكاملة</span>' : ''}
+          </td>
+          <td>${Number(c.damageCompensationUzs || 0).toLocaleString('en-US')} UZS</td>
+          <td>${c.revoked ? 'مرفوع' : 'ساري'}</td>
+          <td>
+            <button class="secondary sm" onclick="openForm3PrintModal('${escapeAttr(c.caseId)}', false)">معاينة / طباعة نموذج (3)</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="muted">لا توجد قرارات تأديبية مسجلة.</td></tr>';
+    }
+
+    // تعبئة وعرض وطباعة نموذج (3) قرار إداري بتوقيع جزاء تأديبي تلقائياً
+    window.openForm3PrintModal = function(caseId, autoPrint = false) {
+      const c = state.disciplinary.find(x => x.caseId === caseId);
+      if (!c) return;
+
+      const empObj = state.users.find(u => u.userId === c.employeeUserId) || {};
+      const deptOrRole = c.employeeGroup || empObj.primaryGroup || '—';
+      const occ = Number(c.occurrenceCount || 1);
+      const pType = String(c.penaltyType || '').toUpperCase();
+      const fineAmountFmt = Number(c.fineAmountUzs || 0).toLocaleString('en-US');
+      const damageFmt = Number(c.damageCompensationUzs || 0).toLocaleString('en-US');
+      const ackFullFine = Boolean(c.employeeAcknowledgedFullFine);
+
+      const box = document.getElementById('form3PrintableArea');
+      box.innerHTML = `
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <strong>معاينة نموذج (3) — جاهز للطباعة</strong>
+          <div style="display:flex; gap:8px;">
+            <button onclick="window.print()">طباعة رسمية الآن</button>
+            <button class="secondary" onclick="document.getElementById('form3Modal').classList.add('hidden')">إغلاق</button>
+          </div>
+        </div>
+
+        <div class="form3-sheet">
+          <div class="form3-header">
+            <div>
+              <strong>CAIRO CAFÉ | كايرو كافيه</strong><br/>
+              <span>نموذج (3): قرار إداري بتوقيع جزاء تأديبي (إنذار كتابي أو غرامة)</span>
+              <div class="form3-ru">ФОРМА № 3: ПРИКАЗ О ПРИМЕНЕНИИ ДИСЦИПЛИНАРНОГО ВЗЫСКАНИЯ</div>
+            </div>
+            <div style="text-align:left;">
+              <div><strong>رقم القرار الإداري:</strong> ${escapeHtml(c.caseCode || '—')}</div>
+              <div><strong>تاريخ صدور القرار:</strong> ${escapeHtml(formatDateShort(c.decisionDate))}</div>
+              <div class="form3-ru">№ ${escapeHtml(c.caseCode || '—')} | Дата: ${escapeHtml(formatDateShort(c.decisionDate))}</div>
+            </div>
+          </div>
+
+          <div class="form3-section-title">أولاً: بيانات القرار والموظف المخالف — I. РЕКВИЗИТЫ ПРИКАЗА И ДАННЫЕ РАБОТНИКА</div>
+          <div class="form3-grid">
+            <div class="form3-box">
+              <strong>اسم الموظف الكامل:</strong> ${escapeHtml(c.employeeName || '—')}
+              <div class="form3-ru">Ф.И.О. работника: ${escapeHtml(c.employeeName || '—')}</div>
+            </div>
+            <div class="form3-box">
+              <strong>المسمى الوظيفي والقسم:</strong> ${escapeHtml(deptOrRole)}
+              <div class="form3-ru">Должность и отдел: ${escapeHtml(deptOrRole)}</div>
+            </div>
+          </div>
+
+          <div class="form3-section-title">ثانياً: بيان المخالفة والمستندات المؤيدة — II. ОПИСАНИЕ ПРОСТУПКА И ОСНОВАНИЯ ПРИКАЗА</div>
+          <div class="form3-box">
+            <div><strong>نوع المخالفة وتاريخ وقوعها:</strong> ${escapeHtml(c.violationLabel || '—')} (${escapeHtml(formatDateShort(c.incidentDate))})</div>
+            <div><strong>البند المرجعي في اللائحة الداخلية لـ Cairo Café:</strong> ${escapeHtml(c.violationCode || '—')} — ${escapeHtml(c.violationCategory || '—')}</div>
+            <div class="form3-check-line">
+              <strong>تكرار المخالفة:</strong>
+              ${occ === 1 ? '[☑] المرة الأولى' : '[ ] المرة الأولى'} &nbsp;|&nbsp;
+              ${occ === 2 ? '[☑] المرة الثانية' : '[ ] المرة الثانية'} &nbsp;|&nbsp;
+              ${occ >= 3 ? '[☑] المرة الثالثة' : '[ ] المرة الثالثة'}
+            </div>
+            <div class="form3-check-line">
+              <strong>المستندات المؤيدة:</strong>
+              ${c.writtenExplanationProvided ? '[☑] إفادة الموظف' : '[ ] إفادة الموظف'} (${escapeHtml(formatDateShort(c.discoveryDate))}) &nbsp;|&nbsp;
+              ${c.twoWitnessesAct ? '[☑] محضر امتناع / شاهدين' : '[ ] محضر امتناع / شاهدين'}
+            </div>
+            <div class="form3-ru">
+              Нарушение: ${escapeHtml(c.violationLabel || '—')} | Повторность: ${occ}-й раз | Объяснительная: ${c.writtenExplanationProvided ? 'Да' : 'Нет'}
+            </div>
+          </div>
+
+          <div class="form3-section-title">ثالثاً: منطوق القرار التأديبي — III. РЕЗОЛЮТИВНАЯ ЧАСТЬ</div>
+          <div class="form3-box">
+            <div class="form3-check-line">
+              ${pType === 'WARNING' ? '[☑]' : '[ ]'} <strong>أولاً:</strong> توجيه إنذار كتابي رسمي (Hayfsan) مع التنبيه بعدم التكرار.
+            </div>
+            <div class="form3-check-line">
+              ${pType === 'FINE' ? '[☑]' : '[ ]'} <strong>ثانياً:</strong> توقيع غرامة مالية بنسبة (<strong>${escapeHtml(c.finePct || 0)}%</strong>) من متوسط الأجر الشهري، بمبلغ وقدره (<strong>${escapeHtml(fineAmountFmt)}</strong>) سوم أوزبكي (UZS).
+            </div>
+            <div class="form3-check-line">
+              ${pType === 'TERMINATION' ? '[☑]' : '[ ]'} <strong>ثالثاً:</strong> إنهاء عقد العمل وفقاً للأحكام النظامية المعتمدة.
+            </div>
+            <div class="form3-check-line">
+              <strong>الالتزام المالي المستقل إن وُجد (المواد 337-344):</strong> إلزام الموظف بتعويض الضرر المادي / عجز الكاشير بمبلغ (<strong>${escapeHtml(damageFmt)}</strong>) سوم أوزبكي (UZS).
+            </div>
+            <div class="form3-check-line">
+              ${ackFullFine ? '[☑]' : '[ ]'} <strong>إقرار الموظف بدفع الغرامة كاملة</strong> (عند انطباق حكم المخالفة الجسيمة أو الإقرار الصريح).
+            </div>
+            <div class="form3-note">
+              <strong>ملاحظة:</strong> يسري هذا الجزاء لمدة سنة واحدة ويُوقف خلاله صرف الحوافز والمكافآت (المادة 315). يحق للإدارة رفع الجزاء قبل انقضاء السنة بقرار منها أو بطلب من الموظف أو رئيسه المباشر.
+              <div class="form3-ru">Примечание: Взыскание действует 1 год; в этот период премии не выплачиваются (ст. 315 ТК РУз).</div>
+            </div>
+          </div>
+
+          <div class="form3-section-title">رابعاً: اعتماد الإدارة وإقرار الموظف بالعلم والاستلام — IV. УТВЕРЖДЕНИЕ И ОЗНАКОМЛЕНИЕ</div>
+          <div class="form3-sign-grid">
+            <div class="form3-box">
+              <strong>اعتماد الإدارة (المدير العام / مدير الفرع):</strong><br/>
+              الاسم: ${escapeHtml(c.issuedBy || '—')}<br/>
+              التوقيع والختم: _______________________
+              <div class="form3-ru">Утверждаю: ${escapeHtml(c.issuedBy || '—')}</div>
+            </div>
+            <div class="form3-box">
+              <strong>إقرار الموظف (المادة 313 من قانون العمل):</strong><br/>
+              أقر بأنني اطلعت على هذا القرار واستلمت نسخة منه في غضون 3 أيام عمل من صدوره.<br/>
+              توقيع الموظف: ______________ | التاريخ: ____/____/2026
+              <div class="form3-ru">Ознакомлен (а) и копию получил (а): ______________</div>
+            </div>
+          </div>
+          <div class="form3-box" style="margin-top:8px;">
+            <strong>في حال رفض الموظف التوقيع بالعلم، يُثبت ذلك بتوقيع شاهدين:</strong>
+            شاهد (1): ___________________ &nbsp;|&nbsp; شاهد (2): ___________________
+          </div>
+        </div>
+      `;
+
+      document.getElementById('form3Modal').classList.remove('hidden');
+      if (autoPrint) {
+        setTimeout(() => window.print(), 120);
+      }
+    };
+
+    async function refreshAudit() {
+      const res = await callApi('listAuditLogs', { limit: 100 });
+      const logs = res.logs || [];
+      document.getElementById('auditTableBody').innerHTML = logs.length ? logs.map(l => `
+        <tr>
+          <td>${escapeHtml(l.timestamp)}</td>
+          <td>${escapeHtml(l.actorName)}</td>
+          <td>${escapeHtml(l.actionType)}</td>
+          <td>${escapeHtml(l.targetId)}</td>
+          <td>${escapeHtml(l.details)}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" class="muted">لا توجد سجلات تدقيق.</td></tr>';
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'users' && !(state.session && state.session.permissions && state.session.permissions.canManageUsers)) {
+        tabName = 'dashboard';
+      }
+      document.querySelectorAll('#mainTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      if (tabName === 'dashboard') refreshDashboard().catch(e => showNotice(e.message, 'err'));
+      if (tabName === 'docs') refreshDocuments().catch(e => showNotice(e.message, 'err'));
+      if (tabName === 'disciplinary') Promise.all([loadUsersForSelects(), refreshDisciplinary()]).catch(e => showNotice(e.message, 'err'));
+      if (tabName === 'users') loadUsersForSelects().catch(e => showNotice(e.message, 'err'));
+      if (tabName === 'audit') refreshAudit().catch(e => showNotice(e.message, 'err'));
+    }
+
+    function enterApp() {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      const u = state.session.user;
+      const groups = (state.session.permissions && state.session.permissions.groups) || [];
+      const ub = document.getElementById('userBadge');
+      ub.textContent = `${u.name} (${groups.join(', ')})`;
+      ub.classList.remove('hidden');
+
+      if (Array.isArray(state.session.violations) && state.session.violations.length) {
+        state.violations = state.session.violations;
+      }
+
+      applyPermissionsToUi();
+      populateViolationsSelect();
+      switchTab('dashboard');
+    }
+
+    function leaveApp() {
+      saveSession(null);
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('userBadge').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+    }
+
+    document.getElementById('openConnModalBtn').addEventListener('click', () => {
+      document.getElementById('cfgWebAppUrl').value = state.config.webAppUrl || '';
+      document.getElementById('cfgDemoMode').checked = Boolean(state.config.demoMode);
+      document.getElementById('connModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeConnModalBtn').addEventListener('click', () => {
+      document.getElementById('connModal').classList.add('hidden');
+    });
+
+    document.getElementById('saveConnBtn').addEventListener('click', () => {
+      const url = document.getElementById('cfgWebAppUrl').value.trim();
+      const demo = document.getElementById('cfgDemoMode').checked;
+      saveConfig({ webAppUrl: url, demoMode: demo });
+      document.getElementById('connModal').classList.add('hidden');
+      showNotice('تم حفظ إعدادات الربط.', 'ok');
+    });
+
+    document.getElementById('loginSubmitBtn').addEventListener('click', async () => {
+      hideNotice();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
       try {
-        const extraGroups = document.getElementById('uExtraInventory').value === 'YES' ? ['INVENTORY'] : [];
-        const payload = {
-          name: document.getElementById('uName').value.trim(),
-          username: document.getElementById('uUsername').value.trim(),
-          password: document.getElementById('uPassword').value,
-          primaryGroup: document.getElementById('uPrimaryGroup').value,
-          extraGroups,
-          inventoryScope: document.getElementById('uInvScope').value,
-          avgMonthlySalary: num(document.getElementById('uSalary').value)
-        };
-        const res = await apiCall('upsertUser', payload);
-        showToast(res.message || 'تم الحفظ.', 'success');
-        document.getElementById('userForm').reset();
-        await loadUsers();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    // سجل التدقيق
-    async function loadAuditLogs() {
-      try {
-        const res = await apiCall('listAuditLogs', { limit: 150 });
-        state.auditLogs = res.logs || [];
-        const body = document.getElementById('auditTableBody');
-        if (!state.auditLogs.length) {
-          body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted)">لا توجد سجلات بعد.</td></tr>';
-          return;
-        }
-        body.innerHTML = state.auditLogs.map(l => `
-          <tr>
-            <td>${new Date(l.timestamp).toLocaleString('ar-EG')}</td>
-            <td>${l.actorName}</td>
-            <td>${l.actorGroups}</td>
-            <td><strong>${l.actionType}</strong></td>
-            <td>${l.targetId}</td>
-            <td>${l.details}</td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function openSettingsModal() {
-      document.getElementById('gasUrlInput').value = state.gasUrl;
-      document.getElementById('forceDemoCheckbox').checked = state.forceDemo;
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
-
-    function saveSettings() {
-      state.gasUrl = document.getElementById('gasUrlInput').value.trim();
-      state.forceDemo = document.getElementById('forceDemoCheckbox').checked;
-      localStorage.setItem('CC_DMS_GAS_URL', state.gasUrl);
-      localStorage.setItem('CC_DMS_FORCE_DEMO', String(state.forceDemo));
-      updateModePill();
-      closeSettingsModal();
-      showToast('تم حفظ إعدادات الاتصال.', 'success');
-    }
-
-    (function boot() {
-      initDemoDb();
-      updateModePill();
-      if (state.user && state.permissions) {
+        const res = await callApi('login', { username, password });
+        saveSession({
+          token: res.token,
+          user: res.user,
+          permissions: res.permissions,
+          violations: res.violations || DEFAULT_VIOLATIONS
+        });
         enterApp();
+        showNotice('تم تسجيل الدخول بنجاح.', 'ok');
+      } catch (err) {
+        showNotice(err.message, 'err');
       }
-    })();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', leaveApp);
+
+    document.querySelectorAll('#mainTabs button').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('newDocType').addEventListener('change', toggleDocTypeFields);
+
+    document.getElementById('docAttachmentInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        state.pendingAttachment = null;
+        document.getElementById('uploadedDrivePreview').classList.add('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = String(reader.result || '');
+        state.pendingAttachment = {
+          base64: base64Data,
+          mimeType: file.type || 'application/octet-stream',
+          name: file.name,
+          url: ''
+        };
+
+        try {
+          const up = await callApi('uploadAttachmentToDrive', {
+            attachmentBase64: base64Data,
+            attachmentMimeType: file.type || 'application/octet-stream',
+            attachmentName: file.name
+          });
+          state.pendingAttachment.url = up.attachmentUrl || '';
+          state.pendingAttachment.name = up.attachmentName || file.name;
+
+          const box = document.getElementById('uploadedDrivePreview');
+          box.innerHTML = `تم رفع المرفق إلى Google Drive: ${renderDriveLinkHtml(state.pendingAttachment.url, state.pendingAttachment.name)}`;
+          box.classList.remove('hidden');
+        } catch (err) {
+          showNotice('تنبيه رفع المرفق: ' + err.message + ' — سيتم إرساله مع المستند عند الحفظ.', 'warn');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('submitDocBtn').addEventListener('click', async () => {
+      hideNotice();
+      const docType = document.getElementById('newDocType').value;
+      const department = document.getElementById('newDocDept').value;
+      const title = document.getElementById('newDocTitle').value.trim();
+      const amount = Number(document.getElementById('newDocAmount').value || 0);
+      const notes = document.getElementById('newDocNotes').value.trim();
+
+      const formData = { amount, notes };
+      if (docType === 'POLICY_ACK') {
+        formData.employeeFullName = document.getElementById('ackEmpName').value.trim();
+        formData.jobTitle = document.getElementById('ackJobTitle').value.trim();
+        formData.ackDate = document.getElementById('ackDate').value;
+        formData.policyAgreed = document.getElementById('ackAgreed').checked;
+      }
+
+      const att = state.pendingAttachment;
+      const payload = {
+        docType,
+        department,
+        title,
+        formData,
+        attachmentUrl: att ? att.url : '',
+        attachmentName: att ? att.name : '',
+        attachmentBase64: att && !att.url ? att.base64 : '',
+        attachmentMimeType: att && !att.url ? att.mimeType : ''
+      };
+
+      try {
+        const res = await callApi('createDocument', payload);
+        showNotice(res.message || ('تم حفظ المستند: ' + res.docCode), 'ok');
+        document.getElementById('newDocTitle').value = '';
+        document.getElementById('newDocNotes').value = '';
+        document.getElementById('docAttachmentInput').value = '';
+        document.getElementById('uploadedDrivePreview').classList.add('hidden');
+        state.pendingAttachment = null;
+        switchTab('docs');
+      } catch (err) {
+        showNotice(err.message, 'err');
+      }
+    });
+
+    document.getElementById('discViolationSelect').addEventListener('change', renderTierRuleBanner);
+    document.getElementById('discOccurrence').addEventListener('change', renderTierRuleBanner);
+
+    document.getElementById('createDiscBtn').addEventListener('click', async () => {
+      hideNotice();
+      try {
+        const payload = {
+          employeeUserId: document.getElementById('discEmployeeSelect').value,
+          violationCode: document.getElementById('discViolationSelect').value,
+          occurrenceCount: Number(document.getElementById('discOccurrence').value || 1),
+          penaltyType: document.getElementById('discPenaltyType').value,
+          finePct: Number(document.getElementById('discFinePct').value || 0),
+          damageCompensationUzs: Number(document.getElementById('discDamageUzs').value || 0),
+          incidentDate: document.getElementById('discIncidentDate').value || undefined,
+          discoveryDate: document.getElementById('discDiscoveryDate').value || undefined,
+          decisionDate: document.getElementById('discDecisionDate').value || undefined,
+          writtenExplanationProvided: document.getElementById('discWrittenExpl').checked,
+          twoWitnessesAct: document.getElementById('discTwoWitnesses').checked,
+          employeeAcknowledgedFullFine: document.getElementById('discAckFullFine').checked
+        };
+        const res = await callApi('createDisciplinaryAction', payload);
+        showNotice(res.message || ('تم تسجيل القرار: ' + res.caseCode), 'ok');
+        await refreshDisciplinary();
+      } catch (err) {
+        showNotice(err.message, 'err');
+      }
+    });
+
+    document.getElementById('saveUserBtn').addEventListener('click', async () => {
+      hideNotice();
+      try {
+        const extraGroups = document.getElementById('usrExtraGroups').value
+          .split(',')
+          .map(s => s.trim().toUpperCase())
+          .filter(Boolean);
+        await callApi('upsertUser', {
+          name: document.getElementById('usrName').value.trim(),
+          username: document.getElementById('usrUsername').value.trim(),
+          password: document.getElementById('usrPassword').value,
+          primaryGroup: document.getElementById('usrPrimaryGroup').value,
+          extraGroups,
+          inventoryScope: document.getElementById('usrInvScope').value,
+          avgMonthlySalary: Number(document.getElementById('usrSalary').value || 4000000),
+          active: true
+        });
+        showNotice('تم حفظ بيانات المستخدم بنجاح.', 'ok');
+        await loadUsersForSelects();
+      } catch (err) {
+        showNotice(err.message, 'err');
+      }
+    });
+
+    document.getElementById('calcIncentivesBtn').addEventListener('click', async () => {
+      hideNotice();
+      try {
+        const res = await callApi('calculateMonthlyIncentives', {
+          monthKey: document.getElementById('incMonthKey').value.trim(),
+          monthlyTargetUzs: Number(document.getElementById('incTarget').value || 0),
+          actualSalesUzs: Number(document.getElementById('incActual').value || 0),
+          bonusRatePct: Number(document.getElementById('incRate').value || 2)
+        });
+        const rows = (res.members || []).map(m => `
+          <tr>
+            <td>${escapeHtml(m.name)}</td>
+            <td>${escapeHtml(m.score)}</td>
+            <td>${m.eligibleForTargetBonus ? 'مستحق' : 'غير مستحق'}</td>
+            <td>${Number(m.targetBonusUzs || 0).toLocaleString('en-US')} UZS</td>
+          </tr>
+        `).join('');
+        document.getElementById('incentivesResult').innerHTML = `
+          <div class="alert alert-info">
+            مجمع الحوافز: <strong>${Number(res.bonusPoolUzs || 0).toLocaleString('en-US')} UZS</strong> (الفائض: ${Number(res.netOverTargetUzs || 0).toLocaleString('en-US')} UZS)
+          </div>
+          <table>
+            <thead><tr><th>الموظف</th><th>التقييم</th><th>الأهلية</th><th>الحافز المستحق</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } catch (err) {
+        showNotice(err.message, 'err');
+      }
+    });
+
+    document.getElementById('refreshDocsBtn').addEventListener('click', () => refreshDocuments().catch(e => showNotice(e.message, 'err')));
+    document.getElementById('refreshAuditBtn').addEventListener('click', () => refreshAudit().catch(e => showNotice(e.message, 'err')));
+
+    renderConnBadge();
+    if (state.session && state.session.user) {
+      enterApp();
+    }
   </script>
 </body>
 </html>
+```[cite: 1, 2]
+
+<ElicitationsGroup message="بعد تجربة نموذج (3) وطباعته، ما الخطوة التالية؟">
+  <Elicitation label="إضافة طباعة مباشرة من زر واحد" query="اجعل زر طباعة نموذج (3) في الجدول يفتح النموذج ويُشغّل نافذة الطباعة مباشرة بنقرة واحدة."/>
+  <Elicitation label="إضافة نموذج جديد بعد نجاح التجربة" query="بعد نجاح تجربة نموذج (3)، أضف نموذج إغلاق الجردية اليومي DAILY_CLOSING كخطوة تالية بنفس الأسلوب الخفيف."/>
+</ElicitationsGroup>

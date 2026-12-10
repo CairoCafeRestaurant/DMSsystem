@@ -67,7 +67,7 @@
           </div>
           <h1 class="text-2xl font-extrabold leading-snug mb-2">Cairo Café - نظام DMS</h1>
           <p class="text-slate-300 text-xs leading-relaxed mb-5">
-            أتمتة دورة المستندات والاعتمادات (<span class="font-bold text-amber-300">موظف ⬅️ مدير ⬅️ مالك</span>) بالعملة الأوزبكية (<span class="font-bold text-amber-300">السوم الأوزبكي - UZS</span>) ومتوافق مع قانون العمل لجمهورية أوزبكستان واللائحة الداخلية.
+            أتمتة دورة المستندات والاعتمادات بالعملة الأوزبكية (<span class="font-bold text-amber-300">السوم الأوزبكي - UZS</span>) ومتوافق مع قانون العمل لجمهورية أوزبكستان واللائحة الداخلية.
           </p>
         </div>
 
@@ -92,8 +92,12 @@
             <span class="font-mono text-slate-300">store / str123</span>
           </button>
           <button type="button" onclick="quickFillLogin('emp', 'emp123')" class="w-full text-right px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
-            <span><i class="fa-solid fa-id-badge text-rose-400 ml-1.5"></i> موظف / باريستا (EMPLOYEE)</span>
+            <span><i class="fa-solid fa-id-badge text-rose-400 ml-1.5"></i> باريستا / موظف (EMPLOYEE)</span>
             <span class="font-mono text-slate-300">emp / emp123</span>
+          </button>
+          <button type="button" onclick="quickFillLogin('staff', 'stf123')" class="w-full text-right px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
+            <span><i class="fa-solid fa-user text-teal-400 ml-1.5"></i> موظف فقط (STAFF_ONLY - HR)</span>
+            <span class="font-mono text-slate-300">staff / stf123</span>
           </button>
         </div>
       </div>
@@ -115,7 +119,7 @@
             <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم</label>
             <div class="relative">
               <i class="fa-solid fa-user absolute right-3.5 top-3.5 text-slate-400 text-sm"></i>
-              <input type="text" id="login-username" required placeholder="مثال: owner أو cashier"
+              <input type="text" id="login-username" required placeholder="مثال: owner أو manager أو staff"
                 class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm transition" />
             </div>
           </div>
@@ -140,7 +144,7 @@
               </label>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycbyCAGdZ5bScq8uQPrVVMwdAZMgO79sva42BDiP-wpC_sQIsv1MsSutAS06jSiF3bxWqTw/exec"
+              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycbx__3RV5QSmwCO85BSV8DPbKEiLS7j-0zyyAYvRkXo6c18u2PtmBVsgwnbZAlqANOhEGg/exec"
                 class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono text-left focus:border-blue-600 outline-none" dir="ltr" />
               <button type="button" onclick="saveGasUrlFromLogin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition whitespace-nowrap">
                 <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ الرابط
@@ -258,8 +262,9 @@
       OWNER: ['dashboard', 'hr-docs', 'cashier-docs', 'store-docs', 'approvals', 'users', 'audit', 'settings'],
       MANAGER: ['dashboard', 'hr-docs', 'cashier-docs', 'store-docs', 'approvals'],
       CASHIER: ['cashier-docs', 'hr-docs'],
-      STOREKEEPER: ['store-docs', 'hr-docs'],
-      EMPLOYEE: ['hr-docs', 'store-docs']
+      STOREKEEPER: ['store-docs', 'hr-docs', 'approvals'],
+      EMPLOYEE: ['hr-docs', 'store-docs', 'approvals'],
+      STAFF_ONLY: ['hr-docs']
     };
 
     const ROLE_LABELS = {
@@ -267,8 +272,15 @@
       MANAGER: 'مدير المقهى',
       CASHIER: 'مجموعة الكاشير',
       STOREKEEPER: 'مجموعة المخازن',
-      EMPLOYEE: 'موظف / شيف / باريستا'
+      EMPLOYEE: 'باريستا / موظف',
+      STAFF_ONLY: 'موظف فقط'
     };
+
+    const STAFF_ONLY_HR_TYPES = [
+      'طلب إجازة (سنوية / مرضية / مدفوعة / بدون راتب)',
+      'إقرار عودة ومباشرة عمل',
+      'إذن انصراف / استئذان أثناء الوردية'
+    ];
 
     const OWNER_APPROVAL_REQUIRED = [
       'قرار تعيين موظف (قانون العمل الأوزبكي)',
@@ -279,13 +291,14 @@
       'تسوية عهدة نقدية',
       'جرد صندوق يومي (Z-Report)',
       'سجل أو فاتورة المشتريات اليومية (Daily Purchase Log)',
-      'نموذج الجرد وتقرير الهدر (Inventory & Wastage Sheet)'
+      'نموذج الجرد وتقرير الهدر (Inventory & Wastage Sheet)',
+      'إذن تسليم واستلام داخلي (Internal Handover Note)'
     ];
 
     const NAV_ITEMS = [
       { key: 'dashboard', label: 'لوحة القيادة والرقابة', subtitle: 'مؤشرات الاعتماد والتدفقات النقدية والمشتريات بالسوم الأوزبكي (UZS)', icon: 'fa-chart-pie' },
       { key: 'approvals', label: 'صندوق الاعتمادات', subtitle: 'مراجعة واعتماد المستندات المعلقة حسب التسلسل الإداري', icon: 'fa-stamp' },
-      { key: 'hr-docs', label: 'الموارد البشرية واللائحة (HR)', subtitle: 'التعيين، الفصل (م161)، الجزاءات (م312)، الحوافز (م299)، الإجازات والأذونات', icon: 'fa-users-rectangle' },
+      { key: 'hr-docs', label: 'الموارد البشرية واللائحة (HR)', subtitle: 'الإجازات، إقرار العودة، إذن الانصراف، التعيين، الفصل، الجزاءات والحوافز', icon: 'fa-users-rectangle' },
       { key: 'cashier-docs', label: 'مستندات الكاشير والخزينة', subtitle: 'سندات القبض والصرف، تسوية العهدة، وجرد الصندوق اليومي (UZS)', icon: 'fa-cash-register' },
       { key: 'store-docs', label: 'المخازن والمشتريات والهدر', subtitle: 'طلب احتياجات (يومي/أسبوعي)، سجل المشتريات، إذن التسليم الداخلي، والجرد والهدر', icon: 'fa-boxes-stacked' },
       { key: 'users', label: 'المستخدمون والمجموعات', subtitle: 'إدارة حسابات الموظفين وتعيين المجموعات الوظيفية', icon: 'fa-user-shield' },
@@ -293,7 +306,6 @@
       { key: 'settings', label: 'إعدادات الربط السحابي', subtitle: 'ربط الواجهة بـ Google Apps Script وتهيئة الجداول', icon: 'fa-gear' }
     ];
 
-    // تعريف نماذج المستندات الديناميكية متوافقة مع قانون العمل لجمهورية أوزبكستان ولائحة Cairo Café
     const DOCUMENT_SCHEMAS = {
       HR: [
         {
@@ -598,10 +610,10 @@
     // 2. محرك البيانات والوضع التجريبي (STATE & DEMO ENGINE - UZS)
     // =========================================================================
     const STORAGE_KEYS = {
-      GAS_URL: 'cairo_cafe_dms_gas_url_v4',
-      DEMO_MODE: 'cairo_cafe_dms_demo_mode_v4',
-      SESSION: 'cairo_cafe_dms_session_v4',
-      DEMO_DB: 'cairo_cafe_dms_demo_db_uzs_v4'
+      GAS_URL: 'cairo_cafe_dms_gas_url_v5',
+      DEMO_MODE: 'cairo_cafe_dms_demo_mode_v5',
+      SESSION: 'cairo_cafe_dms_session_v5',
+      DEMO_DB: 'cairo_cafe_dms_demo_db_uzs_v5'
     };
 
     let state = {
@@ -627,55 +639,29 @@
           { 'اسم المستخدم': 'manager', 'كلمة المرور': 'mgr123', 'الاسم الكامل': 'أ. سامي العتيبي (مدير المقهى)', 'المجموعة الوظيفية': 'MANAGER', 'القسم': 'إدارة المقهى', 'الحالة': 'نشط' },
           { 'اسم المستخدم': 'cashier', 'كلمة المرور': 'csh123', 'الاسم الكامل': 'تيمور كريموف (كاشير الصالة)', 'المجموعة الوظيفية': 'CASHIER', 'القسم': 'الكاشير والمبيعات', 'الحالة': 'نشط' },
           { 'اسم المستخدم': 'store', 'كلمة المرور': 'str123', 'الاسم الكامل': 'رستم أخميدوف (أمين المخزن)', 'المجموعة الوظيفية': 'STOREKEEPER', 'القسم': 'المخازن والمشتريات', 'الحالة': 'نشط' },
-          { 'اسم المستخدم': 'emp', 'كلمة المرور': 'emp123', 'الاسم الكامل': 'أليشير يوسوبوف (كبير الباريستا)', 'المجموعة الوظيفية': 'EMPLOYEE', 'القسم': 'البار والمشروبات', 'الحالة': 'نشط' }
+          { 'اسم المستخدم': 'emp', 'كلمة المرور': 'emp123', 'الاسم الكامل': 'أليشير يوسوبوف (كبير الباريستا)', 'المجموعة الوظيفية': 'EMPLOYEE', 'القسم': 'البار والمشروبات', 'الحالة': 'نشط' },
+          { 'اسم المستخدم': 'staff', 'كلمة المرور': 'stf123', 'الاسم الكامل': 'عزيز بكروف (موظف)', 'المجموعة الوظيفية': 'STAFF_ONLY', 'القسم': 'العمليات', 'الحالة': 'نشط' }
         ],
         DOCUMENTS: [
           {
-            'رقم المستند': 'STR-901301', 'التاريخ': '2026/12/10', 'الوقت': '08:00',
-            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'نموذج طلب احتياجات يومي / أسبوعي (Order Sheet)',
-            'كود المنشئ': 'emp', 'اسم المنشئ': 'أليشير يوسوبوف (كبير الباريستا)', 'القسم/الجهة': 'البار (الباريستا) - أليشير يوسوبوف',
-            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'معتمد نهائياً',
-            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'لا يتطلب',
-            'سبب الرفض/ملاحظات': 'تم جرد البار وتحديد النواقص بدقة',
-            'البيانات التفصيلية (JSON)': JSON.stringify({
-              'دورية الطلب': 'طلب احتياجات يومي (Daily Order)',
-              'القسم الطالب': 'البار (الباريستا)',
-              'أصناف طلب الاحتياجات (الصنف | الرصيد الحالي | الكمية المطلوبة)': '1. حليب طازج كامل الدسم | الرصيد الحالي: 8 لتر | الكمية المطلوبة: 24 لتر\n2. حبوب قهوة إسبريسو | الرصيد الحالي: 3 كجم | الكمية المطلوبة: 5 كجم\n3. أكواب ورقية 12oz | الرصيد الحالي: 150 قطعة | الكمية المطلوبة: 500 قطعة'
-            })
-          },
-          {
-            'رقم المستند': 'STR-901302', 'التاريخ': '2026/12/10', 'الوقت': '09:15',
-            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'سجل أو فاتورة المشتريات اليومية (Daily Purchase Log)',
-            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'مورد الألبان والبن - طشقند',
-            'المبلغ (سوم)': 4850000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
-            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'قيد الانتظار',
-            'سبب الرفض/ملاحظات': 'مرفق أصل الفاتورة رقم INV-4410',
-            'البيانات التفصيلية (JSON)': JSON.stringify({
-              'تاريخ الشراء': '2026-12-10',
-              'رقم الفاتورة / الإيصال الضريبي وإرفاق أصل الفاتورة': 'INV-4410 (أصل الفاتورة مرفق)',
-              'الأصناف المشتراة، الكمية، السعر الإفرادي، وإجمالي كل صنف (سوم)': '1- حليب طازج: 24 لتر × 15,000 سوم = 360,000 سوم\n2- حبوب إسبريسو: 5 كجم × 340,000 سوم = 1,700,000 سوم\n3- مستلزمات مطبخ وبار إضافية: 2,790,000 سوم',
-              'طريقة السداد وحالة إرفاق فواتير السوق الأصلية خلف المستند': 'تم إرفاق الفاتورة الأصلية للمورد / السوق بالكامل'
-            })
-          },
-          {
-            'رقم المستند': 'STR-901303', 'التاريخ': '2026/12/10', 'الوقت': '09:45',
+            'رقم المستند': 'STR-901401', 'التاريخ': '2026/12/10', 'الوقت': '09:30',
             'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'إذن تسليم واستلام داخلي (Internal Handover Note)',
-            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'المطبخ والبار - استلام داخلي',
-            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'معتمد نهائياً',
-            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'لا يتطلب',
-            'سبب الرفض/ملاحظات': 'تم التوقيع بالاستلام الفعلي من الشيف والباريستا',
+            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'أ. سامي العتيبي (مدير المقهى)',
+            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'بانتظار اعتماد المخازن/الباريستا',
+            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'بانتظار اعتماد المخازن/الباريستا أولاً',
+            'سبب الرفض/ملاحظات': 'بانتظار توثيق استلام المخازن/الباريستا ثم اعتماد المالك',
             'البيانات التفصيلية (JSON)': JSON.stringify({
               'رقم نموذج طلب الاحتياجات المرتبط (لتقليل الأوراق)': 'STR-901301',
               'اسم الشيف المستلم للمطبخ': 'يوسف حسن',
-              'جدول استلام المطبخ (الصنف | الرصيد الحالي | المطلوب | المستلم فعلياً)': '1. صدور دجاج طازجة | الحالي: 4 كجم | المطلوب: 15 كجم | المستلم فعلياً: 15 كجم',
               'اسم الباريستا المستلم للبار': 'أليشير يوسوبوف',
-              'جدول استلام البار (الصنف | الرصيد الحالي | المطلوب | المستلم فعلياً)': '1. حليب طازج كامل الدسم | الحالي: 8 لتر | المطلوب: 24 لتر | المستلم فعلياً: 24 لتر\n2. حبوب قهوة إسبريسو | الحالي: 3 كجم | المطلوب: 5 كجم | المستلم فعلياً: 5 كجم',
+              'جدول استلام المطبخ (الصنف | الرصيد الحالي | المطلوب | المستلم)': '1. صدور دجاج طازجة | الحالي: 4 كجم | المطلوب: 15 كجم | المستلم: 15 كجم',
+              'جدول استلام البار (الصنف | الرصيد الحالي | المطلوب | المستلم)': '1. حليب طازج كامل الدسم | الحالي: 8 لتر | المطلوب: 24 لتر | المستلم: 24 لتر',
               'إقرار نقل العهدة والمسؤولية للقسم المستلم': 'تم الفحص الفعلي للكميات والجودة وتم نقل مسؤولية المواد إلى المطبخ والبار'
             })
           }
         ],
         AUDIT: [
-          { 'رقم السجل': 'AUD-2001', 'التاريخ والوقت': '2026/12/10 09:46', 'رقم المستند': 'STR-901303', 'المستخدم': 'أ. سامي العتيبي (مدير المقهى)', 'الدور': 'MANAGER', 'الإجراء': 'إنشاء مستند', 'التفاصيل': 'إذن تسليم واستلام داخلي (المطبخ + البار) مرتبط بطلب الاحتياجات STR-901301' }
+          { 'رقم السجل': 'AUD-3001', 'التاريخ والوقت': '2026/12/10 09:30', 'رقم المستند': 'STR-901401', 'المستخدم': 'أ. سامي العتيبي (مدير المقهى)', 'الدور': 'MANAGER', 'الإجراء': 'إنشاء مستند', 'التفاصيل': 'إذن تسليم واستلام داخلي (بانتظار اعتماد المخازن/الباريستا)' }
         ]
       };
 
@@ -685,6 +671,20 @@
 
     function getDemoDB() { return initDemoDatabase(false); }
     function saveDemoDB(db) { localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db)); }
+
+    function getResponsibleChefName(db) {
+      const chef = (db.USERS || []).find(u =>
+        String(u['القسم'] || '').includes('مطبخ') || String(u['الاسم الكامل'] || '').includes('شيف')
+      );
+      return chef ? chef['الاسم الكامل'] : 'يوسف حسن (الشيف المسؤول)';
+    }
+
+    function getResponsibleBaristaName(db) {
+      const barista = (db.USERS || []).find(u =>
+        u['اسم المستخدم'] === 'emp' || String(u['القسم'] || '').includes('بار') || String(u['الاسم الكامل'] || '').includes('باريستا')
+      );
+      return barista ? barista['الاسم الكامل'] : 'أليشير يوسوبوف (الباريستا المسؤول)';
+    }
 
     // =========================================================================
     // 3. طبقة الاتصال بالخادم (API CLIENT)
@@ -727,17 +727,18 @@
         const role = found['المجموعة الوظيفية'];
         return {
           status: 'success',
-          user: { username: u, fullName: found['الاسم الكامل'], role, department: found['القسم'], permissions: ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.EMPLOYEE }
+          user: { username: u, fullName: found['الاسم الكامل'], role, department: found['القسم'], permissions: ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.STAFF_ONLY }
         };
       }
 
       if (action === 'getDashboard') {
-        let pendingMgr = 0, pendingOwner = 0, approvedCount = 0, cashIn = 0, cashOut = 0, purchasesTotal = 0;
+        let pendingMgr = 0, pendingStoreBarista = 0, pendingOwner = 0, approvedCount = 0, cashIn = 0, cashOut = 0, purchasesTotal = 0;
         db.DOCUMENTS.forEach(d => {
           const st = d['حالة الاعتماد'];
           const type = d['نوع المستند'];
           const amt = Number(d['المبلغ (سوم)'] || 0);
           if (st === 'بانتظار اعتماد المدير') pendingMgr++;
+          if (st === 'بانتظار اعتماد المخازن/الباريستا') pendingStoreBarista++;
           if (st === 'بانتظار اعتماد المالك') pendingOwner++;
           if (st === 'معتمد نهائياً') {
             approvedCount++;
@@ -751,7 +752,7 @@
             ) purchasesTotal += amt;
           }
         });
-        return { status: 'success', totalDocs: db.DOCUMENTS.length, pendingMgr, pendingOwner, approvedCount, cashIn, cashOut, purchasesTotal };
+        return { status: 'success', totalDocs: db.DOCUMENTS.length, pendingMgr, pendingStoreBarista, pendingOwner, approvedCount, cashIn, cashOut, purchasesTotal };
       }
 
       if (action === 'getDocuments') {
@@ -759,7 +760,7 @@
         const domain = String(params.domain || 'ALL').toUpperCase();
         let docs = [...db.DOCUMENTS];
 
-        if (['EMPLOYEE', 'CASHIER', 'STOREKEEPER'].includes(user.role) && domain === 'HR') {
+        if (['EMPLOYEE', 'CASHIER', 'STOREKEEPER', 'STAFF_ONLY'].includes(user.role) && domain === 'HR') {
           docs = docs.filter(d => d['كود المنشئ'] === user.username || d['القسم/الجهة'] === user.fullName);
         }
         if (domain !== 'ALL') {
@@ -786,19 +787,27 @@
       if (action === 'createDocument') {
         const domain = String(p.domain || '').toUpperCase();
         const docType = String(p.docType || '').trim();
+        if (user.role === 'STAFF_ONLY' && (domain !== 'HR' || !STAFF_ONLY_HR_TYPES.includes(docType))) {
+          return { status: 'error', message: 'مجموعة (موظف فقط) مسموح لها فقط بالإجازات وإقرار العودة وإذن الانصراف' };
+        }
+
         const prefix = domain === 'HR' ? 'HR' : (domain === 'CASHIER' ? 'CSH' : 'STR');
         const docId = prefix + '-' + Date.now().toString().slice(-6);
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-CA').replace(/-/g, '/');
         const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+        const isHandover = docType === 'إذن تسليم واستلام داخلي (Internal Handover Note)';
         let status = 'بانتظار اعتماد المدير';
         let mgrApproval = 'قيد الانتظار';
         let ownerApproval = OWNER_APPROVAL_REQUIRED.includes(docType) ? 'بانتظار المدير أولاً' : 'لا يتطلب';
 
         if (user.role === 'MANAGER') {
           mgrApproval = 'معتمد (' + user.fullName + ')';
-          if (OWNER_APPROVAL_REQUIRED.includes(docType)) {
+          if (isHandover) {
+            status = 'بانتظار اعتماد المخازن/الباريستا';
+            ownerApproval = 'بانتظار اعتماد المخازن/الباريستا أولاً';
+          } else if (OWNER_APPROVAL_REQUIRED.includes(docType)) {
             status = 'بانتظار اعتماد المالك';
             ownerApproval = 'قيد الانتظار';
           } else {
@@ -846,24 +855,37 @@
         if (!doc) return { status: 'error', message: 'المستند غير موجود' };
         if (p.decision === 'REJECT' && !p.comment) return { status: 'error', message: 'يرجى كتابة سبب الرفض' };
 
-        const needsOwner = OWNER_APPROVAL_REQUIRED.includes(doc['نوع المستند']);
+        const docType = doc['نوع المستند'];
+        const currentStatus = doc['حالة الاعتماد'];
+        const isHandover = docType === 'إذن تسليم واستلام داخلي (Internal Handover Note)';
+        const needsOwner = OWNER_APPROVAL_REQUIRED.includes(docType);
+
         if (p.decision === 'REJECT') {
           doc['حالة الاعتماد'] = 'مرفوض';
           if (user.role === 'MANAGER') doc['اعتماد المدير'] = 'مرفوض (' + user.fullName + ')';
+          if (['STOREKEEPER', 'EMPLOYEE', 'STAFF_ONLY'].includes(user.role)) doc['اعتماد المالك'] = 'مرفوض من المخازن/الباريستا (' + user.fullName + ')';
           if (user.role === 'OWNER') doc['اعتماد المالك'] = 'مرفوض (' + user.fullName + ')';
         } else {
-          if (user.role === 'MANAGER') {
+          if (user.role === 'MANAGER' && currentStatus === 'بانتظار اعتماد المدير') {
             doc['اعتماد المدير'] = 'معتمد (' + user.fullName + ')';
-            if (needsOwner) {
+            if (isHandover) {
+              doc['حالة الاعتماد'] = 'بانتظار اعتماد المخازن/الباريستا';
+              doc['اعتماد المالك'] = 'بانتظار اعتماد المخازن/الباريستا أولاً';
+            } else if (needsOwner) {
               doc['حالة الاعتماد'] = 'بانتظار اعتماد المالك';
               doc['اعتماد المالك'] = 'قيد الانتظار';
             } else {
               doc['حالة الاعتماد'] = 'معتمد نهائياً';
             }
+          } else if (['STOREKEEPER', 'EMPLOYEE', 'STAFF_ONLY'].includes(user.role) && isHandover && currentStatus === 'بانتظار اعتماد المخازن/الباريستا') {
+            doc['اعتماد المالك'] = 'معتمد من المخازن/الباريستا (' + user.fullName + ') - بانتظار المالك';
+            doc['حالة الاعتماد'] = 'بانتظار اعتماد المالك';
           } else if (user.role === 'OWNER') {
             if (doc['اعتماد المدير'] === 'قيد الانتظار') doc['اعتماد المدير'] = 'اعتماد مباشر من المالك';
             doc['اعتماد المالك'] = 'معتمد (' + user.fullName + ')';
             doc['حالة الاعتماد'] = 'معتمد نهائياً';
+          } else {
+            return { status: 'error', message: 'ليس لديك صلاحية اعتماد هذا المستند في مرحلته الحالية' };
           }
         }
         if (p.comment) doc['سبب الرفض/ملاحظات'] = p.comment;
@@ -937,6 +959,7 @@
     function statusBadgeHTML(st) {
       if (st === 'معتمد نهائياً') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-check-double ml-1"></i>${st}</span>`;
       if (st === 'بانتظار اعتماد المالك') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-100 text-purple-800 border border-purple-200"><i class="fa-solid fa-crown ml-1"></i>${st}</span>`;
+      if (st === 'بانتظار اعتماد المخازن/الباريستا') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200"><i class="fa-solid fa-boxes-stacked ml-1"></i>${st}</span>`;
       if (st === 'بانتظار اعتماد المدير') return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-hourglass-half ml-1"></i>${st}</span>`;
       return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-ban ml-1"></i>${st}</span>`;
     }
@@ -1109,37 +1132,45 @@
       if (res.status !== 'success') throw new Error(res.message);
 
       container.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center justify-between">
             <div>
               <p class="text-xs font-bold text-slate-500">إجمالي المستندات</p>
               <h3 class="text-2xl font-extrabold text-slate-800 mt-1">${res.totalDocs}</h3>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl"><i class="fa-solid fa-folder-open"></i></div>
+            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-folder-open"></i></div>
           </div>
 
           <div onclick="navigateTo('approvals')" class="cursor-pointer bg-white rounded-2xl p-5 border border-amber-200 hover:border-amber-400 transition shadow-xs flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-amber-700">بانتظار اعتماد المدير</p>
+              <p class="text-xs font-bold text-amber-700">بانتظار المدير</p>
               <h3 class="text-2xl font-extrabold text-amber-800 mt-1">${res.pendingMgr}</h3>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl"><i class="fa-solid fa-user-clock"></i></div>
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-user-clock"></i></div>
+          </div>
+
+          <div onclick="navigateTo('approvals')" class="cursor-pointer bg-white rounded-2xl p-5 border border-sky-200 hover:border-sky-400 transition shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-sky-700">المخازن/الباريستا</p>
+              <h3 class="text-2xl font-extrabold text-sky-800 mt-1">${res.pendingStoreBarista || 0}</h3>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg"><i class="fa-solid fa-boxes-stacked"></i></div>
           </div>
 
           <div onclick="navigateTo('approvals')" class="cursor-pointer bg-white rounded-2xl p-5 border border-purple-200 hover:border-purple-400 transition shadow-xs flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-purple-700">بانتظار اعتماد المالك</p>
+              <p class="text-xs font-bold text-purple-700">بانتظار المالك</p>
               <h3 class="text-2xl font-extrabold text-purple-800 mt-1">${res.pendingOwner}</h3>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl"><i class="fa-solid fa-crown"></i></div>
+            <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-crown"></i></div>
           </div>
 
           <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-xs flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-emerald-700">مستندات معتمدة نهائياً</p>
+              <p class="text-xs font-bold text-emerald-700">معتمد نهائياً</p>
               <h3 class="text-2xl font-extrabold text-emerald-800 mt-1">${res.approvedCount}</h3>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-check-double"></i></div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-check-double"></i></div>
           </div>
         </div>
 
@@ -1168,36 +1199,6 @@
             <p class="text-xl font-extrabold text-amber-300">${formatUZS(res.purchasesTotal)}</p>
           </div>
         </div>
-
-        <!-- ملخص تدفق عمل المخازن والرقابة -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-          <h3 class="text-sm font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-route text-blue-700"></i>
-            ملخص تدفق العمل المقترح للمخازن والمطبخ والبار (Cairo Café - UZS)
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">1. الطلب</span>
-              <p class="font-bold text-slate-800 mt-3">نموذج طلب احتياجات (يومي / أسبوعي)</p>
-              <p class="text-slate-600 mt-1 leading-relaxed">الشيف والباريستا يحددان الرصيد المتبقي حالياً في القسم والكمية المطلوبة بدلاً من الطلبات الشفهية أو الواتساب.</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">2. الشراء</span>
-              <p class="font-bold text-amber-950 mt-3">سجل أو فاتورة المشتريات اليومية</p>
-              <p class="text-amber-800 mt-1 leading-relaxed">يعده مدير المطعم لحصر المشتريات الفعلية بالسوم الأوزبكي ومطابقتها مع إرفاق فواتير الموردين والسوق الأصلية.</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">3. التسليم</span>
-              <p class="font-bold text-emerald-950 mt-3">إذن تسليم واستلام داخلي (مطبخ + بار)</p>
-              <p class="text-emerald-800 mt-1 leading-relaxed">يُقسم إلى جدولين (المطبخ بتوقيع الشيف والبار بتوقيع الباريستا) لنقل المسؤولية وتوثيق الكميات المستلمة.</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
-              <span class="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-bold">4. الرقابة</span>
-              <p class="font-bold text-purple-950 mt-3">نموذج الجرد وتقرير الهدر</p>
-              <p class="text-purple-800 mt-1 leading-relaxed">(الرصيد الافتتاحي + المشتريات - المتبقي = الاستهلاك الفعلي) لمقارنته بالمبيعات وتسجيل التالف أو منتهي الصلاحية.</p>
-            </div>
-          </div>
-        </div>
       `;
     }
 
@@ -1212,7 +1213,12 @@
       const userRole = state.session.user.role;
       const pendingDocs = allDocs.filter(d => {
         if (userRole === 'MANAGER') return d['حالة الاعتماد'] === 'بانتظار اعتماد المدير';
-        if (userRole === 'OWNER') return d['حالة الاعتماد'] === 'بانتظار اعتماد المالك' || d['حالة الاعتماد'] === 'بانتظار اعتماد المدير';
+        if (['STOREKEEPER', 'EMPLOYEE', 'STAFF_ONLY'].includes(userRole)) {
+          return d['حالة الاعتماد'] === 'بانتظار اعتماد المخازن/الباريستا';
+        }
+        if (userRole === 'OWNER') {
+          return ['بانتظار اعتماد المالك', 'بانتظار اعتماد المخازن/الباريستا', 'بانتظار اعتماد المدير'].includes(d['حالة الاعتماد']);
+        }
         return false;
       });
 
@@ -1221,7 +1227,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-sm font-extrabold text-slate-800">المستندات المعلقة بانتظار قرارك (${pendingDocs.length})</h3>
-              <p class="text-xs text-slate-500">يمكنك معاينة تفاصيل كل مستند ومطابقته مع القانون الأوزبكي ثم اعتماده أو رفضه</p>
+              <p class="text-xs text-slate-500">يمكنك معاينة تفاصيل كل مستند ثم اعتماده أو رفضه حسب صلاحية مجموعتك</p>
             </div>
           </div>
 
@@ -1295,10 +1301,55 @@
     }
 
     // -------------------------------------------------------------------------
-    // ج. عارض مستندات النطاق + الجداول الديناميكية متعددة الصفوف
+    // ج. عارض مستندات النطاق + الجداول الديناميكية + الربط التلقائي للمدير
     // -------------------------------------------------------------------------
     let currentDomain = 'HR';
     let currentDocSchema = null;
+
+    function syncHandoverResponsibleFields() {
+      if (!currentDocSchema || currentDocSchema.multiRowType !== 'HANDOVER_NOTE') return;
+      const user = state.session.user;
+      const db = getDemoDB();
+      const form = document.getElementById('create-doc-form');
+      if (!form) return;
+
+      const targetInput = form.querySelector('input[name="targetEntity"]');
+      const chefInput = form.querySelector('input[name="chefName"]');
+      const baristaInput = form.querySelector('input[name="baristaName"]');
+
+      const hasKitchenItems = Array.from(document.querySelectorAll('.kitchen-item-row .ho-name'))
+        .some(el => el.value.trim() !== '');
+      const hasBaristaItems = Array.from(document.querySelectorAll('.barista-item-row .ho-name'))
+        .some(el => el.value.trim() !== '');
+
+      if (user.role === 'MANAGER') {
+        if (targetInput) {
+          targetInput.value = user.fullName;
+          targetInput.readOnly = true;
+          targetInput.classList.add('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+        }
+        if (chefInput) {
+          if (hasKitchenItems) {
+            chefInput.value = getResponsibleChefName(db);
+            chefInput.readOnly = true;
+            chefInput.classList.add('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          } else {
+            chefInput.readOnly = false;
+            chefInput.classList.remove('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          }
+        }
+        if (baristaInput) {
+          if (hasBaristaItems) {
+            baristaInput.value = getResponsibleBaristaName(db);
+            baristaInput.readOnly = true;
+            baristaInput.classList.add('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          } else {
+            baristaInput.readOnly = false;
+            baristaInput.classList.remove('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          }
+        }
+      }
+    }
 
     function addOrderSheetRow() {
       const tbody = document.getElementById('order-sheet-rows');
@@ -1325,10 +1376,10 @@
       const tr = document.createElement('tr');
       tr.className = (isKitchen ? 'kitchen-item-row' : 'barista-item-row') + ' border-b border-slate-200 bg-white';
       tr.innerHTML = `
-        <td class="p-2"><input type="text" class="ho-name w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="اسم الصنف" required /></td>
-        <td class="p-2"><input type="text" class="ho-current w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="الرصيد الحالي" required /></td>
-        <td class="p-2"><input type="text" class="ho-requested w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="الكمية المطلوبة" required /></td>
-        <td class="p-2"><input type="text" class="ho-received w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-emerald-800 outline-none focus:border-emerald-600" placeholder="الكمية المستلمة" required /></td>
+        <td class="p-2"><input type="text" oninput="syncHandoverResponsibleFields()" class="ho-name w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="اسم الصنف" /></td>
+        <td class="p-2"><input type="text" class="ho-current w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="الرصيد الحالي" /></td>
+        <td class="p-2"><input type="text" class="ho-requested w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="الكمية المطلوبة" /></td>
+        <td class="p-2"><input type="text" class="ho-received w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-emerald-800 outline-none focus:border-emerald-600" placeholder="الكمية المستلمة" /></td>
         <td class="p-2 text-center">
           <button type="button" onclick="removeDynamicRow(this)" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="حذف الصف">
             <i class="fa-solid fa-trash-can"></i>
@@ -1336,6 +1387,7 @@
         </td>
       `;
       tbody.appendChild(tr);
+      syncHandoverResponsibleFields();
     }
 
     function removeDynamicRow(btn) {
@@ -1345,6 +1397,7 @@
         return showToast('يجب الإبقاء على صف واحد على الأقل في الجدول', 'warning');
       }
       tr.remove();
+      syncHandoverResponsibleFields();
     }
 
     function buildMultiRowBuilderHTML(multiRowType) {
@@ -1380,7 +1433,6 @@
       if (multiRowType === 'HANDOVER_NOTE') {
         return `
           <div class="sm:col-span-2 lg:col-span-3 space-y-4">
-            <!-- جدول 1: استلام المطبخ -->
             <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-200">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
@@ -1407,7 +1459,6 @@
               </div>
             </div>
 
-            <!-- جدول 2: استلام البار -->
             <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-200">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
@@ -1440,6 +1491,15 @@
       return '';
     }
 
+    function getAvailableSchemasForUser(domain, user) {
+      const base = DOCUMENT_SCHEMAS[domain] || [];
+      if (user.role === 'STAFF_ONLY') {
+        return domain === 'HR' ? base.filter(s => STAFF_ONLY_HR_TYPES.includes(s.type)) : [];
+      }
+      const isAdminOrMgr = user.role === 'OWNER' || user.role === 'MANAGER';
+      return base.filter(s => !s.adminOnly || isAdminOrMgr);
+    }
+
     async function renderDomainDocuments(container, domain) {
       currentDomain = domain;
       const res = await apiGet({ action: 'getDocuments', domain });
@@ -1447,8 +1507,7 @@
       state.cache.documents = docs;
 
       const user = state.session.user;
-      const isAdminOrMgr = user.role === 'OWNER' || user.role === 'MANAGER';
-      const availableSchemas = (DOCUMENT_SCHEMAS[domain] || []).filter(s => !s.adminOnly || isAdminOrMgr);
+      const availableSchemas = getAvailableSchemasForUser(domain, user);
 
       const domainTitles = {
         HR: { title: 'مستندات الموارد البشرية واللائحة الداخلية (HR)', color: 'blue', icon: 'fa-id-card-clip' },
@@ -1513,8 +1572,7 @@
 
     function selectDocumentSchema(domain, idx) {
       const user = state.session.user;
-      const isAdminOrMgr = user.role === 'OWNER' || user.role === 'MANAGER';
-      const availableSchemas = (DOCUMENT_SCHEMAS[domain] || []).filter(s => !s.adminOnly || isAdminOrMgr);
+      const availableSchemas = getAvailableSchemasForUser(domain, user);
       const schema = availableSchemas[idx];
       if (!schema) return;
       currentDocSchema = schema;
@@ -1523,7 +1581,12 @@
       const activeBtn = document.getElementById('schema-btn-' + idx);
       if (activeBtn) activeBtn.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-900');
 
+      const isHandover = schema.type === 'إذن تسليم واستلام داخلي (Internal Handover Note)';
       const needsOwner = OWNER_APPROVAL_REQUIRED.includes(schema.type);
+      const flowText = isHandover
+        ? 'منشئ المستند ⬅️ المدير ⬅️ مجموعة المخازن/الباريستا ⬅️ المالك'
+        : (needsOwner ? 'منشئ المستند ⬅️ المدير ⬅️ المالك' : 'منشئ المستند ⬅️ المدير');
+
       const defaultTarget = (domain === 'HR' && !schema.adminOnly) ? user.fullName : '';
 
       const fieldsHTML = schema.fields.map(f => {
@@ -1560,7 +1623,7 @@
             <i class="fa-solid ${schema.icon}"></i> نموذج: ${schema.type}
           </h4>
           <span class="px-3 py-1 rounded-full text-[11px] font-bold ${needsOwner ? 'bg-purple-50 text-purple-800 border border-purple-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
-            مسار الاعتماد: ${needsOwner ? 'منشئ المستند ⬅️ المدير ⬅️ المالك' : 'منشئ المستند ⬅️ المدير'}
+            مسار الاعتماد: ${flowText}
           </span>
         </div>
 
@@ -1600,10 +1663,12 @@
       } else if (schema.multiRowType === 'HANDOVER_NOTE') {
         addHandoverRow('handover-kitchen-rows');
         addHandoverRow('handover-barista-rows');
+        syncHandoverResponsibleFields();
       }
 
       document.getElementById('create-doc-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        syncHandoverResponsibleFields();
         const fd = new FormData(e.target);
         const raw = Object.fromEntries(fd.entries());
 
@@ -1624,22 +1689,26 @@
         }
 
         if (schema.multiRowType === 'HANDOVER_NOTE') {
-          const kitchenRows = Array.from(document.querySelectorAll('.kitchen-item-row')).map((tr, i) => {
-            const name = tr.querySelector('.ho-name').value.trim();
-            const cur = tr.querySelector('.ho-current').value.trim();
-            const req = tr.querySelector('.ho-requested').value.trim();
-            const rec = tr.querySelector('.ho-received').value.trim();
-            return `${i + 1}. ${name} | الحالي: ${cur} | المطلوب: ${req} | المستلم: ${rec}`;
-          });
-          const baristaRows = Array.from(document.querySelectorAll('.barista-item-row')).map((tr, i) => {
-            const name = tr.querySelector('.ho-name').value.trim();
-            const cur = tr.querySelector('.ho-current').value.trim();
-            const req = tr.querySelector('.ho-requested').value.trim();
-            const rec = tr.querySelector('.ho-received').value.trim();
-            return `${i + 1}. ${name} | الحالي: ${cur} | المطلوب: ${req} | المستلم: ${rec}`;
-          });
-          details['جدول استلام المطبخ (الصنف | الرصيد الحالي | المطلوب | المستلم)'] = kitchenRows.join('\n');
-          details['جدول استلام البار (الصنف | الرصيد الحالي | المطلوب | المستلم)'] = baristaRows.join('\n');
+          const kitchenRows = Array.from(document.querySelectorAll('.kitchen-item-row'))
+            .filter(tr => tr.querySelector('.ho-name').value.trim() !== '')
+            .map((tr, i) => {
+              const name = tr.querySelector('.ho-name').value.trim();
+              const cur = tr.querySelector('.ho-current').value.trim();
+              const req = tr.querySelector('.ho-requested').value.trim();
+              const rec = tr.querySelector('.ho-received').value.trim();
+              return `${i + 1}. ${name} | الحالي: ${cur} | المطلوب: ${req} | المستلم: ${rec}`;
+            });
+          const baristaRows = Array.from(document.querySelectorAll('.barista-item-row'))
+            .filter(tr => tr.querySelector('.ho-name').value.trim() !== '')
+            .map((tr, i) => {
+              const name = tr.querySelector('.ho-name').value.trim();
+              const cur = tr.querySelector('.ho-current').value.trim();
+              const req = tr.querySelector('.ho-requested').value.trim();
+              const rec = tr.querySelector('.ho-received').value.trim();
+              return `${i + 1}. ${name} | الحالي: ${cur} | المطلوب: ${req} | المستلم: ${rec}`;
+            });
+          details['جدول استلام المطبخ (الصنف | الرصيد الحالي | المطلوب | المستلم)'] = kitchenRows.length ? kitchenRows.join('\n') : 'لا توجد أصناف مطبخ';
+          details['جدول استلام البار (الصنف | الرصيد الحالي | المطلوب | المستلم)'] = baristaRows.length ? baristaRows.join('\n') : 'لا توجد أصناف بار';
         }
 
         setLoading(true, 'جاري حفظ وإرسال المستند...');
@@ -1763,7 +1832,7 @@
 
           ${isHRDisciplinaryOrHire ? `
             <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-slate-800 mb-5 leading-relaxed">
-              <strong>إقرار الموظف بالعلم والاستلام (Расписка работника об ознакомлении):</strong><br/>
+              <strong>إقرار الموظف بالعلم والاستلام:</strong><br/>
               أقر أنا الموقع أدناه بأنني اطلعت على هذا القرار وفهمت مضمونه وفق أحكام قانون العمل لجمهورية أوزبكستان واللائحة الداخلية لـ Cairo Café، واستلمت نسخة منه.<br/>
               <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-amber-200 font-bold">
                 <span>الاسم: ..............................</span>
@@ -1773,7 +1842,6 @@
             </div>
           ` : ''}
 
-          <!-- خانات التوقيعات والاعتمادات الثلاثة -->
           <div class="grid grid-cols-3 gap-4 pt-4 border-t-2 border-dashed border-slate-300 text-center text-xs">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
               <p class="font-extrabold text-slate-700 mb-1">1. مُعد المستند</p>
@@ -1781,7 +1849,7 @@
               <p class="text-[10px] text-emerald-700 mt-1">تم التوقيع إلكترونياً</p>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="font-extrabold text-slate-700 mb-1">2. اعتماد مدير المقهى</p>
+              <p class="font-extrabold text-slate-700 mb-1">2. اعتماد المدير / المخازن والباريستا</p>
               <p class="text-slate-900 font-bold">${escapeHTML(d['اعتماد المدير'])}</p>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -1825,9 +1893,10 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">المجموعة الوظيفية *</label>
               <select name="role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-bold">
-                <option value="EMPLOYEE">موظف / شيف / باريستا (HR + طلب ومخزن)</option>
+                <option value="STAFF_ONLY">موظف فقط (إجازة، عودة، إذن انصراف فقط)</option>
+                <option value="EMPLOYEE">باريستا / موظف (HR + طلب ومخزن واعتماد)</option>
                 <option value="CASHIER">مجموعة الكاشير (خزينة + HR)</option>
-                <option value="STOREKEEPER">مجموعة المخازن (مخازن + HR)</option>
+                <option value="STOREKEEPER">مجموعة المخازن (مخازن + HR + اعتماد)</option>
                 <option value="MANAGER">مدير المقهى (اعتماد أول)</option>
                 <option value="OWNER">المالك (اعتماد نهائي)</option>
               </select>

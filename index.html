@@ -140,7 +140,7 @@
               </label>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycbzIkGAoI8PRhfYb8x7b0p5Qatz1LsxtptRqYSSUo6ejR4XMAouKoN4pVIMpO4ZYacmftw/exec"
+              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycbyCAGdZ5bScq8uQPrVVMwdAZMgO79sva42BDiP-wpC_sQIsv1MsSutAS06jSiF3bxWqTw/exec"
                 class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono text-left focus:border-blue-600 outline-none" dir="ltr" />
               <button type="button" onclick="saveGasUrlFromLogin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition whitespace-nowrap">
                 <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ الرابط
@@ -259,7 +259,7 @@
       MANAGER: ['dashboard', 'hr-docs', 'cashier-docs', 'store-docs', 'approvals'],
       CASHIER: ['cashier-docs', 'hr-docs'],
       STOREKEEPER: ['store-docs', 'hr-docs'],
-      EMPLOYEE: ['hr-docs']
+      EMPLOYEE: ['hr-docs', 'store-docs']
     };
 
     const ROLE_LABELS = {
@@ -267,7 +267,7 @@
       MANAGER: 'مدير المقهى',
       CASHIER: 'مجموعة الكاشير',
       STOREKEEPER: 'مجموعة المخازن',
-      EMPLOYEE: 'موظف'
+      EMPLOYEE: 'موظف / شيف / باريستا'
     };
 
     const OWNER_APPROVAL_REQUIRED = [
@@ -278,7 +278,8 @@
       'سند صرف نقدي',
       'تسوية عهدة نقدية',
       'جرد صندوق يومي (Z-Report)',
-      'أمر شراء (PO)'
+      'سجل أو فاتورة المشتريات اليومية (Daily Purchase Log)',
+      'نموذج الجرد وتقرير الهدر (Inventory & Wastage Sheet)'
     ];
 
     const NAV_ITEMS = [
@@ -286,7 +287,7 @@
       { key: 'approvals', label: 'صندوق الاعتمادات', subtitle: 'مراجعة واعتماد المستندات المعلقة حسب التسلسل الإداري', icon: 'fa-stamp' },
       { key: 'hr-docs', label: 'الموارد البشرية واللائحة (HR)', subtitle: 'التعيين، الفصل (م161)، الجزاءات (م312)، الحوافز (م299)، الإجازات والأذونات', icon: 'fa-users-rectangle' },
       { key: 'cashier-docs', label: 'مستندات الكاشير والخزينة', subtitle: 'سندات القبض والصرف، تسوية العهدة، وجرد الصندوق اليومي (UZS)', icon: 'fa-cash-register' },
-      { key: 'store-docs', label: 'مستندات المخازن والمشتريات', subtitle: 'طلبات وأوامر الشراء، التوريد، وصرف البضاعة للمطبخ والبار والثلاجة', icon: 'fa-boxes-stacked' },
+      { key: 'store-docs', label: 'المخازن والمشتريات والهدر', subtitle: 'طلب احتياجات (يومي/أسبوعي)، سجل المشتريات، إذن التسليم الداخلي، والجرد والهدر', icon: 'fa-boxes-stacked' },
       { key: 'users', label: 'المستخدمون والمجموعات', subtitle: 'إدارة حسابات الموظفين وتعيين المجموعات الوظيفية', icon: 'fa-user-shield' },
       { key: 'audit', label: 'سجل التدقيق والرقابة', subtitle: 'تتبع كافة حركات الإنشاء والاعتماد والرفض في النظام', icon: 'fa-shield-halved' },
       { key: 'settings', label: 'إعدادات الربط السحابي', subtitle: 'ربط الواجهة بـ Google Apps Script وتهيئة الجداول', icon: 'fa-gear' }
@@ -537,51 +538,57 @@
       ],
       STORE: [
         {
-          type: 'طلب شراء (PR)',
-          icon: 'fa-file-circle-plus',
-          hasAmount: true,
-          amountLabel: 'التكلفة التقديرية الإجمالية (سوم UZS)',
-          targetLabel: 'القسم الطالب (المطبخ / البار / المخزن) *',
-          fields: [
-            { name: 'priority', label: 'درجة الأهمية *', type: 'select', options: ['عادي (توريد مجدول)', 'عاجل (نقص مخزون حرج)', 'طارئ (نفاذ صنف أساسي)'] },
-            { name: 'neededDate', label: 'تاريخ التوريد المطلوب *', type: 'date', required: true },
-            { name: 'itemsList', label: 'الأصناف والكميات المطلوبة (اكتب كل صنف وكميته) *', type: 'textarea', required: true }
-          ]
-        },
-        {
-          type: 'أمر شراء (PO)',
-          icon: 'fa-file-signature',
-          hasAmount: true,
-          amountLabel: 'إجمالي قيمة أمر الشراء (سوم UZS) *',
-          targetLabel: 'اسم المورد / الشركة الموردة *',
-          fields: [
-            { name: 'prReference', label: 'رقم طلب الشراء المرجعي', type: 'text' },
-            { name: 'paymentTerms', label: 'شروط الدفع *', type: 'select', options: ['نقدي (سوم) عند الاستلام', 'تحويل بنكي (Перечисление)', 'آجل 15 يوم', 'آجل 30 يوم'] },
-            { name: 'itemsList', label: 'تفاصيل الأصناف والكميات والأسعار الإفرادية بالسوم *', type: 'textarea', required: true }
-          ]
-        },
-        {
-          type: 'سند استلام بضاعة وتوريد للمخزن',
-          icon: 'fa-truck-ramp-box',
-          hasAmount: true,
-          amountLabel: 'قيمة فاتورة المورد المستلمة (سوم UZS) *',
-          targetLabel: 'اسم المورد المسلّم *',
-          fields: [
-            { name: 'supplierInvNo', label: 'رقم فاتورة / إشعار المورد (Накладная / ЭСФ) *', type: 'text', required: true },
-            { name: 'storageLocation', label: 'موقع التخزين المستلم *', type: 'select', options: ['المخزن الجاف الرئيسي', 'ثلاجات التبريد (0° إلى 4°)', 'غرف التجميد (-18°)', 'مخزن مواد التعبئة والتغليف'] },
-            { name: 'qualityCheck', label: 'فحص الجودة والصلاحية (يُمنع قبول أي مواد قريبة الانتهاء) *', type: 'select', options: ['مطابق للمواصفات والصلاحية ودرجة الحرارة', 'مطابق مع ملاحظات (تم تسجيلها)', 'مرفوض جزئياً'] },
-            { name: 'itemsList', label: 'الأصناف والكميات المستلمة فعلياً *', type: 'textarea', required: true }
-          ]
-        },
-        {
-          type: 'سند استلام وتسليم بضاعة لقسم داخلي',
-          icon: 'fa-dolly',
+          type: 'نموذج طلب احتياجات يومي / أسبوعي (Order Sheet)',
+          icon: 'fa-clipboard-list',
+          adminOnly: false,
           hasAmount: false,
-          targetLabel: 'اسم المستلم في القسم (الشيف / الباريستا) *',
+          multiRowType: 'ORDER_SHEET',
+          targetLabel: 'القسم الطالب (المطبخ / البار) واسم المسؤول *',
           fields: [
-            { name: 'targetSection', label: 'القسم المستلم للبضاعة *', type: 'select', options: ['المطبخ الرئيسي (Main Kitchen)', 'البار والمشروبات (Bar & Beverages)', 'ثلاجة التحضير اليومي (Prep Fridge)'] },
-            { name: 'shiftType', label: 'الوردية *', type: 'select', options: ['تجهيز الصباح', 'تجهيز المساء', 'طلب تعويضي إضافي'] },
-            { name: 'itemsList', label: 'قائمة المواد المنصرفة من المخزن (الصنف + الوحدة + الكمية) *', type: 'textarea', required: true }
+            { name: 'orderPeriod', label: 'دورية الطلب *', type: 'select', options: ['طلب احتياجات يومي (Daily Order)', 'طلب احتياجات أسبوعي (Weekly Order)'] },
+            { name: 'targetDept', label: 'القسم الطالب *', type: 'select', options: ['المطبخ (الشيف)', 'البار (الباريستا)', 'المطبخ والبار معاً'] }
+          ]
+        },
+        {
+          type: 'سجل أو فاتورة المشتريات اليومية (Daily Purchase Log)',
+          icon: 'fa-receipt',
+          adminOnly: true,
+          hasAmount: true,
+          amountLabel: 'إجمالي الفاتورة المشتراة فعلياً (سوم UZS) *',
+          targetLabel: 'اسم المورد / السوق *',
+          fields: [
+            { name: 'purchaseDate', label: 'تاريخ الشراء *', type: 'date', required: true },
+            { name: 'supplierInvoiceRef', label: 'رقم الفاتورة / الإيصال الضريبي وإرفاق أصل الفاتورة *', type: 'text', required: true },
+            { name: 'purchasedItemsBreakdown', label: 'الأصناف المشتراة، الكمية، السعر الإفرادي، وإجمالي كل صنف (سوم) *', type: 'textarea', required: true },
+            { name: 'paymentAndAttachmentNote', label: 'طريقة السداد وحالة إرفاق فواتير السوق الأصلية خلف المستند *', type: 'select', options: ['تم إرفاق الفاتورة الأصلية للمورد / السوق بالكامل', 'تم إرفاق الإيصال الضريبي المبدئي وجاري استكمال النسخة الورقية'] }
+          ]
+        },
+        {
+          type: 'إذن تسليم واستلام داخلي (Internal Handover Note)',
+          icon: 'fa-dolly',
+          adminOnly: false,
+          hasAmount: false,
+          multiRowType: 'HANDOVER_NOTE',
+          targetLabel: 'مدير المطعم والمسؤول المستلم *',
+          fields: [
+            { name: 'linkedOrderSheetNo', label: 'رقم نموذج طلب الاحتياجات المرتبط (لتقليل الأوراق)', type: 'text' },
+            { name: 'chefName', label: 'اسم الشيف المستلم للمطبخ *', type: 'text', required: true },
+            { name: 'baristaName', label: 'اسم الباريستا المستلم للبار *', type: 'text', required: true },
+            { name: 'handoverResponsibilityNote', label: 'إقرار نقل العهدة والمسؤولية للقسم المستلم *', type: 'select', options: ['تم الفحص الفعلي للكميات والجودة وتم نقل مسؤولية المواد إلى المطبخ والبار'] }
+          ]
+        },
+        {
+          type: 'نموذج الجرد وتقرير الهدر (Inventory & Wastage Sheet)',
+          icon: 'fa-chart-column',
+          adminOnly: true,
+          hasAmount: true,
+          amountLabel: 'قيمة الهدر والتالف / المواد منتهية الصلاحية (سوم UZS)',
+          targetLabel: 'فريق الجرد (المدير + الشيف + الباريستا) *',
+          fields: [
+            { name: 'inventoryPeriod', label: 'فترة الجرد *', type: 'select', options: ['جرد أسبوعي (Weekly)', 'جرد شهري (Monthly)'] },
+            { name: 'openingPlusPurchasesMinusClosing', label: 'الرصيد الافتتاحي + المشتريات المستلمة - الرصيد المتبقي آخر المدة = الاستهلاك الفعلي *', type: 'textarea', required: true },
+            { name: 'salesComparisonNote', label: 'مطابقة الاستهلاك الفعلي مع المبيعات (ملاحظات الفروقات) *', type: 'text', required: true },
+            { name: 'wastageAndExpiredItems', label: 'بيان المواد التالفة أو منتهية الصلاحية (الصنف، الكمية، السبب، وهل يوجد إهمال م337) *', type: 'textarea', required: true }
           ]
         }
       ]
@@ -591,10 +598,10 @@
     // 2. محرك البيانات والوضع التجريبي (STATE & DEMO ENGINE - UZS)
     // =========================================================================
     const STORAGE_KEYS = {
-      GAS_URL: 'cairo_cafe_dms_gas_url_v2',
-      DEMO_MODE: 'cairo_cafe_dms_demo_mode_v2',
-      SESSION: 'cairo_cafe_dms_session_v2',
-      DEMO_DB: 'cairo_cafe_dms_demo_db_uzs_v2'
+      GAS_URL: 'cairo_cafe_dms_gas_url_v4',
+      DEMO_MODE: 'cairo_cafe_dms_demo_mode_v4',
+      SESSION: 'cairo_cafe_dms_session_v4',
+      DEMO_DB: 'cairo_cafe_dms_demo_db_uzs_v4'
     };
 
     let state = {
@@ -624,67 +631,51 @@
         ],
         DOCUMENTS: [
           {
-            'رقم المستند': 'CSH-901201', 'التاريخ': '2026/12/09', 'الوقت': '23:30',
-            'النطاق (HR/CASHIER/STORE)': 'CASHIER', 'نوع المستند': 'جرد صندوق يومي (Z-Report)',
-            'كود المنشئ': 'cashier', 'اسم المنشئ': 'تيمور كريموف (كاشير الصالة)', 'القسم/الجهة': 'الكاشير الرئيسي - مسائي',
-            'المبلغ (سوم)': 28500000, 'حالة الاعتماد': 'معتمد نهائياً',
-            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'معتمد (أ. طارق الغانم)',
-            'سبب الرفض/ملاحظات': 'مطابق تماماً لتقرير نقاط البيع والبطاقات',
+            'رقم المستند': 'STR-901301', 'التاريخ': '2026/12/10', 'الوقت': '08:00',
+            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'نموذج طلب احتياجات يومي / أسبوعي (Order Sheet)',
+            'كود المنشئ': 'emp', 'اسم المنشئ': 'أليشير يوسوبوف (كبير الباريستا)', 'القسم/الجهة': 'البار (الباريستا) - أليشير يوسوبوف',
+            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'معتمد نهائياً',
+            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'لا يتطلب',
+            'سبب الرفض/ملاحظات': 'تم جرد البار وتحديد النواقص بدقة',
             'البيانات التفصيلية (JSON)': JSON.stringify({
-              'الوردية': 'الوردية المسائية',
-              'إجمالي مبيعات نظام الكاشير والضريبة (POS) (سوم)': '28500000',
-              'الجرد النقدي الفعلي بالدرج (سوم)': '8200000',
-              'إجمالي أجهزة الدفع (Uzcard / Humo / Click / Payme) (سوم)': '15800000',
-              'مبيعات تطبيقات التوصيل (Yandex / Uzum / Express24) (سوم)': '4500000'
+              'دورية الطلب': 'طلب احتياجات يومي (Daily Order)',
+              'القسم الطالب': 'البار (الباريستا)',
+              'أصناف طلب الاحتياجات (الصنف | الرصيد الحالي | الكمية المطلوبة)': '1. حليب طازج كامل الدسم | الرصيد الحالي: 8 لتر | الكمية المطلوبة: 24 لتر\n2. حبوب قهوة إسبريسو | الرصيد الحالي: 3 كجم | الكمية المطلوبة: 5 كجم\n3. أكواب ورقية 12oz | الرصيد الحالي: 150 قطعة | الكمية المطلوبة: 500 قطعة'
             })
           },
           {
-            'رقم المستند': 'STR-901202', 'التاريخ': '2026/12/10', 'الوقت': '08:15',
-            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'أمر شراء (PO)',
-            'كود المنشئ': 'store', 'اسم المنشئ': 'رستم أخميدوف (أمين المخزن)', 'القسم/الجهة': 'شركة طشقند للبن والألبان (Tashkent Coffee Supply)',
-            'المبلغ (سوم)': 12400000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
+            'رقم المستند': 'STR-901302', 'التاريخ': '2026/12/10', 'الوقت': '09:15',
+            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'سجل أو فاتورة المشتريات اليومية (Daily Purchase Log)',
+            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'مورد الألبان والبن - طشقند',
+            'المبلغ (سوم)': 4850000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
             'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'قيد الانتظار',
-            'سبب الرفض/ملاحظات': 'تمت مراجعة الفاتورة الضريبية والأسعار',
+            'سبب الرفض/ملاحظات': 'مرفق أصل الفاتورة رقم INV-4410',
             'البيانات التفصيلية (JSON)': JSON.stringify({
-              'رقم طلب الشراء المرجعي': 'PR-884',
-              'شروط الدفع': 'تحويل بنكي (Перечисление)',
-              'تفاصيل الأصناف والكميات والأسعار الإفرادية بالسوم': '1- حبوب قهوة مختصة (100% Arabica) - 25 كجم × 320,000 سوم = 8,000,000 سوم\n2- حليب طازج كامل الدسم (3.2%) - 200 لتر × 14,000 سوم = 2,800,000 سوم\n3- سيروب نكهات فرنسي - 10 عبوات × 160,000 سوم = 1,600,000 سوم'
+              'تاريخ الشراء': '2026-12-10',
+              'رقم الفاتورة / الإيصال الضريبي وإرفاق أصل الفاتورة': 'INV-4410 (أصل الفاتورة مرفق)',
+              'الأصناف المشتراة، الكمية، السعر الإفرادي، وإجمالي كل صنف (سوم)': '1- حليب طازج: 24 لتر × 15,000 سوم = 360,000 سوم\n2- حبوب إسبريسو: 5 كجم × 340,000 سوم = 1,700,000 سوم\n3- مستلزمات مطبخ وبار إضافية: 2,790,000 سوم',
+              'طريقة السداد وحالة إرفاق فواتير السوق الأصلية خلف المستند': 'تم إرفاق الفاتورة الأصلية للمورد / السوق بالكامل'
             })
           },
           {
-            'رقم المستند': 'HR-901203', 'التاريخ': '2026/12/10', 'الوقت': '09:10',
-            'النطاق (HR/CASHIER/STORE)': 'HR', 'نوع المستند': 'قرار جزاء تأديبي / خصم (مواد 312-315 ТК РУз)',
-            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'أليشير يوسوبوف (كبير الباريستا)',
-            'المبلغ (سوم)': 650000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
-            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'قيد الانتظار',
-            'سبب الرفض/ملاحظات': 'غرامة 10% من متوسط الأجر الشهري (6,500,000 سوم) - المرة الثانية',
+            'رقم المستند': 'STR-901303', 'التاريخ': '2026/12/10', 'الوقت': '09:45',
+            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'إذن تسليم واستلام داخلي (Internal Handover Note)',
+            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'المطبخ والبار - استلام داخلي',
+            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'معتمد نهائياً',
+            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'لا يتطلب',
+            'سبب الرفض/ملاحظات': 'تم التوقيع بالاستلام الفعلي من الشيف والباريستا',
             'البيانات التفصيلية (JSON)': JSON.stringify({
-              'بند المخالفة وفق لائحة Cairo Café الداخلية': '1.1 التأخير عن الوردية (15-30 دقيقة): 1: إنذار كتابي | 2: غرامة 10% | 3: غرامة 20% أو إنهاء العقد',
-              'تكرار المخالفة': 'المرة الثانية (2-й раз)',
-              'العقوبة التأديبية الواحدة المقررة (حظر تعدد العقوبات - م313)': 'غرامة 10% من متوسط الأجر الشهري',
-              'إجراء التفسير الكتابي الإلزامي (مادة 313 ТК РУз)': 'تم استلام إفادة / تفسير كتابي من الموظف وأُرفق بالملف',
-              'تاريخ وقوع المخالفة (سقوط الحق بعد 6 أشهر / شهر من الاكتشاف - م314)': '2026-12-09',
-              'تعويض الضرر المادي أو العجز (التزام مستقل - م337) ووقائع المخالفة': 'تأخر عن افتتاح بار القهوة لمدة 22 دقيقة للمرة الثانية خلال الشهر رغم سبق إنذاره كتابياً'
-            })
-          },
-          {
-            'رقم المستند': 'HR-901204', 'التاريخ': '2026/12/10', 'الوقت': '09:30',
-            'النطاق (HR/CASHIER/STORE)': 'HR', 'نوع المستند': 'طلب إجازة (سنوية / مرضية / مدفوعة / بدون راتب)',
-            'كود المنشئ': 'emp', 'اسم المنشئ': 'أليشير يوسوبوف (كبير الباريستا)', 'القسم/الجهة': 'أليشير يوسوبوف (كبير الباريستا)',
-            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'بانتظار اعتماد المدير',
-            'اعتماد المدير': 'قيد الانتظار', 'اعتماد المالك': 'لا يتطلب',
-            'سبب الرفض/ملاحظات': '',
-            'البيانات التفصيلية (JSON)': JSON.stringify({
-              'نوع الإجازة (وفق قانون العمل الأوزبكي)': 'إجازة عمل سنوية مدفوعة الأجر (مادة 217 ТК РУз)',
-              'تاريخ بداية الإجازة': '2026-12-20',
-              'تاريخ نهاية الإجازة': '2026-12-26',
-              'عدد أيام التقويم': '7',
-              'الموظف البديل أثناء الإجازة': 'الباريستا ساردور رحيموف'
+              'رقم نموذج طلب الاحتياجات المرتبط (لتقليل الأوراق)': 'STR-901301',
+              'اسم الشيف المستلم للمطبخ': 'يوسف حسن',
+              'جدول استلام المطبخ (الصنف | الرصيد الحالي | المطلوب | المستلم فعلياً)': '1. صدور دجاج طازجة | الحالي: 4 كجم | المطلوب: 15 كجم | المستلم فعلياً: 15 كجم',
+              'اسم الباريستا المستلم للبار': 'أليشير يوسوبوف',
+              'جدول استلام البار (الصنف | الرصيد الحالي | المطلوب | المستلم فعلياً)': '1. حليب طازج كامل الدسم | الحالي: 8 لتر | المطلوب: 24 لتر | المستلم فعلياً: 24 لتر\n2. حبوب قهوة إسبريسو | الحالي: 3 كجم | المطلوب: 5 كجم | المستلم فعلياً: 5 كجم',
+              'إقرار نقل العهدة والمسؤولية للقسم المستلم': 'تم الفحص الفعلي للكميات والجودة وتم نقل مسؤولية المواد إلى المطبخ والبار'
             })
           }
         ],
         AUDIT: [
-          { 'رقم السجل': 'AUD-1001', 'التاريخ والوقت': '2026/12/10 09:12', 'رقم المستند': 'HR-901203', 'المستخدم': 'أ. سامي العتيبي (مدير المقهى)', 'الدور': 'MANAGER', 'الإجراء': 'إنشاء مستند', 'التفاصيل': 'قرار جزاء تأديبي وفق لائحة Cairo Café (مادة 312-313 ТК РУз)' }
+          { 'رقم السجل': 'AUD-2001', 'التاريخ والوقت': '2026/12/10 09:46', 'رقم المستند': 'STR-901303', 'المستخدم': 'أ. سامي العتيبي (مدير المقهى)', 'الدور': 'MANAGER', 'الإجراء': 'إنشاء مستند', 'التفاصيل': 'إذن تسليم واستلام داخلي (المطبخ + البار) مرتبط بطلب الاحتياجات STR-901301' }
         ]
       };
 
@@ -752,7 +743,12 @@
             approvedCount++;
             if (type === 'سند قبض نقدي' || type === 'جرد صندوق يومي (Z-Report)') cashIn += amt;
             if (type === 'سند صرف نقدي' || type === 'تسوية عهدة نقدية' || type === 'صرف حوافز ومكافآت شهرية (مادة 299 ТК РУз)') cashOut += amt;
-            if (type === 'أمر شراء (PO)' || type === 'سند استلام بضاعة وتوريد للمخزن') purchasesTotal += amt;
+            if (
+              type === 'سجل أو فاتورة المشتريات اليومية (Daily Purchase Log)' ||
+              type === 'نموذج الجرد وتقرير الهدر (Inventory & Wastage Sheet)' ||
+              type === 'أمر شراء (PO)' ||
+              type === 'سند استلام بضاعة وتوريد للمخزن'
+            ) purchasesTotal += amt;
           }
         });
         return { status: 'success', totalDocs: db.DOCUMENTS.length, pendingMgr, pendingOwner, approvedCount, cashIn, cashOut, purchasesTotal };
@@ -1166,34 +1162,39 @@
 
           <div class="bg-gradient-to-br from-slate-800 to-slate-950 text-white rounded-2xl p-6 shadow-lg">
             <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-bold text-slate-300">أوامر الشراء والتوريد للمخزن</span>
+              <span class="text-xs font-bold text-slate-300">المشتريات والجرد والهدر المعتمد</span>
               <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
             </div>
             <p class="text-xl font-extrabold text-amber-300">${formatUZS(res.purchasesTotal)}</p>
           </div>
         </div>
 
-        <!-- ملخص الضوابط القانونية الأوزبكية المدمجة -->
+        <!-- ملخص تدفق عمل المخازن والرقابة -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
           <h3 class="text-sm font-extrabold text-slate-800 mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-scale-balanced text-blue-700"></i>
-            الضوابط القانونية المدمجة (قانون العمل لجمهورية أوزبكستان ТК РУз ولائحة Cairo Café)
+            <i class="fa-solid fa-route text-blue-700"></i>
+            ملخص تدفق العمل المقترح للمخازن والمطبخ والبار (Cairo Café - UZS)
           </h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">المواد 312–315 ТК РУз</span>
-              <p class="font-bold text-slate-800 mt-3">الجزاءات التأديبية والتفسير الكتابي</p>
-              <p class="text-slate-600 mt-1 leading-relaxed">سقف الغرامة 30% من متوسط الأجر الشهري (وتصل إلى 50% للمخالفات الجسيمة). يُحظر الجمع بين الإنذار والغرامة لنفس المخالفة، ويُشترط طلب تفسير كتابي أو محضر شاهدين، ويسري الجزاء لمدة سنة كاملة.</p>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">1. الطلب</span>
+              <p class="font-bold text-slate-800 mt-3">نموذج طلب احتياجات (يومي / أسبوعي)</p>
+              <p class="text-slate-600 mt-1 leading-relaxed">الشيف والباريستا يحددان الرصيد المتبقي حالياً في القسم والكمية المطلوبة بدلاً من الطلبات الشفهية أو الواتساب.</p>
             </div>
             <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">المادة 299 ТК РУз</span>
-              <p class="font-bold text-amber-950 mt-3">لائحة الحوافز وبونص المبيعات</p>
-              <p class="text-amber-800 mt-1 leading-relaxed">حافز فردي (ذهبي 95-100، فضي 90-94، برونزي 80-89) وبونص مبيعات 1%-2% (30% مدير، 25% مطبخ، 45% باريستا وويتر وكاشير) بشرط تقييم ≥ 75 درجة وعدم وجود جزاء سارٍ.</p>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">2. الشراء</span>
+              <p class="font-bold text-amber-950 mt-3">سجل أو فاتورة المشتريات اليومية</p>
+              <p class="text-amber-800 mt-1 leading-relaxed">يعده مدير المطعم لحصر المشتريات الفعلية بالسوم الأوزبكي ومطابقتها مع إرفاق فواتير الموردين والسوق الأصلية.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">3. التسليم</span>
+              <p class="font-bold text-emerald-950 mt-3">إذن تسليم واستلام داخلي (مطبخ + بار)</p>
+              <p class="text-emerald-800 mt-1 leading-relaxed">يُقسم إلى جدولين (المطبخ بتوقيع الشيف والبار بتوقيع الباريستا) لنقل المسؤولية وتوثيق الكميات المستلمة.</p>
             </div>
             <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
-              <span class="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-bold">المواد 161 و 270 و 337</span>
-              <p class="font-bold text-purple-950 mt-3">المسؤولية المادية وسقف الاستقطاع</p>
-              <p class="text-purple-800 mt-1 leading-relaxed">تعويض العجز أو إتلاف المعدات بالإهمال التزام مستقل عن العقوبة التأديبية، ولا يتجاوز إجمالي الاستقطاعات الشهرية 50% من الأجر المستحق.</p>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-bold">4. الرقابة</span>
+              <p class="font-bold text-purple-950 mt-3">نموذج الجرد وتقرير الهدر</p>
+              <p class="text-purple-800 mt-1 leading-relaxed">(الرصيد الافتتاحي + المشتريات - المتبقي = الاستهلاك الفعلي) لمقارنته بالمبيعات وتسجيل التالف أو منتهي الصلاحية.</p>
             </div>
           </div>
         </div>
@@ -1294,10 +1295,150 @@
     }
 
     // -------------------------------------------------------------------------
-    // ج. عارض مستندات النطاق (HR / CASHIER / STORE)
+    // ج. عارض مستندات النطاق + الجداول الديناميكية متعددة الصفوف
     // -------------------------------------------------------------------------
     let currentDomain = 'HR';
     let currentDocSchema = null;
+
+    function addOrderSheetRow() {
+      const tbody = document.getElementById('order-sheet-rows');
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.className = 'order-item-row border-b border-slate-200 bg-white';
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" class="item-name w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="اسم الصنف (مثال: حليب طازج / دقيق)" required /></td>
+        <td class="p-2"><input type="text" class="item-current w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="مثال: 6 لتر" required /></td>
+        <td class="p-2"><input type="text" class="item-required w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-blue-800 outline-none focus:border-blue-600" placeholder="مثال: 20 لتر" required /></td>
+        <td class="p-2 text-center">
+          <button type="button" onclick="removeDynamicRow(this)" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="حذف الصف">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function addHandoverRow(targetTbodyId) {
+      const tbody = document.getElementById(targetTbodyId);
+      if (!tbody) return;
+      const isKitchen = targetTbodyId === 'handover-kitchen-rows';
+      const tr = document.createElement('tr');
+      tr.className = (isKitchen ? 'kitchen-item-row' : 'barista-item-row') + ' border-b border-slate-200 bg-white';
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" class="ho-name w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="اسم الصنف" required /></td>
+        <td class="p-2"><input type="text" class="ho-current w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="الرصيد الحالي" required /></td>
+        <td class="p-2"><input type="text" class="ho-requested w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" placeholder="الكمية المطلوبة" required /></td>
+        <td class="p-2"><input type="text" class="ho-received w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-emerald-800 outline-none focus:border-emerald-600" placeholder="الكمية المستلمة" required /></td>
+        <td class="p-2 text-center">
+          <button type="button" onclick="removeDynamicRow(this)" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="حذف الصف">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function removeDynamicRow(btn) {
+      const tr = btn.closest('tr');
+      const tbody = tr.parentElement;
+      if (tbody.children.length <= 1) {
+        return showToast('يجب الإبقاء على صف واحد على الأقل في الجدول', 'warning');
+      }
+      tr.remove();
+    }
+
+    function buildMultiRowBuilderHTML(multiRowType) {
+      if (multiRowType === 'ORDER_SHEET') {
+        return `
+          <div class="sm:col-span-2 lg:col-span-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <p class="text-xs font-extrabold text-slate-800">جدول أصناف طلب الاحتياجات (الصنف | الرصيد الحالي | الكمية المطلوبة)</p>
+                <p class="text-[11px] text-slate-500">أضف عدة أصناف في صفوف منظمة بعد الجرد السريع للقسم</p>
+              </div>
+              <button type="button" onclick="addOrderSheetRow()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> إضافة صنف
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-200/80 text-slate-800">
+                    <th class="p-2.5 font-extrabold">الصنف</th>
+                    <th class="p-2.5 font-extrabold">الرصيد الحالي</th>
+                    <th class="p-2.5 font-extrabold">الكمية المطلوبة</th>
+                    <th class="p-2.5 font-extrabold w-14 text-center">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="order-sheet-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (multiRowType === 'HANDOVER_NOTE') {
+        return `
+          <div class="sm:col-span-2 lg:col-span-3 space-y-4">
+            <!-- جدول 1: استلام المطبخ -->
+            <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <p class="text-xs font-extrabold text-amber-950">1- جدول استلام المطبخ (توقيع الشيف بالاستلام الفعلي)</p>
+                  <p class="text-[11px] text-amber-800">الصنف، الرصيد الحالي، الكمية المطلوبة، والكمية المستلمة فعلياً</p>
+                </div>
+                <button type="button" onclick="addHandoverRow('handover-kitchen-rows')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> إضافة صنف للمطبخ
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-amber-200/70 text-amber-950">
+                      <th class="p-2 font-extrabold">الصنف</th>
+                      <th class="p-2 font-extrabold">الرصيد الحالي</th>
+                      <th class="p-2 font-extrabold">الكمية المطلوبة</th>
+                      <th class="p-2 font-extrabold">الكمية المستلمة</th>
+                      <th class="p-2 font-extrabold w-12 text-center">حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="handover-kitchen-rows"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- جدول 2: استلام البار -->
+            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <p class="text-xs font-extrabold text-blue-950">2- جدول استلام البار (توقيع الباريستا بالاستلام الفعلي)</p>
+                  <p class="text-[11px] text-blue-800">الصنف، الرصيد الحالي، الكمية المطلوبة، والكمية المستلمة فعلياً</p>
+                </div>
+                <button type="button" onclick="addHandoverRow('handover-barista-rows')" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> إضافة صنف للبار
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-blue-200/70 text-blue-950">
+                      <th class="p-2 font-extrabold">الصنف</th>
+                      <th class="p-2 font-extrabold">الرصيد الحالي</th>
+                      <th class="p-2 font-extrabold">الكمية المطلوبة</th>
+                      <th class="p-2 font-extrabold">الكمية المستلمة</th>
+                      <th class="p-2 font-extrabold w-12 text-center">حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="handover-barista-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
 
     async function renderDomainDocuments(container, domain) {
       currentDomain = domain;
@@ -1312,7 +1453,7 @@
       const domainTitles = {
         HR: { title: 'مستندات الموارد البشرية واللائحة الداخلية (HR)', color: 'blue', icon: 'fa-id-card-clip' },
         CASHIER: { title: 'مستندات الكاشير والخزينة (UZS)', color: 'emerald', icon: 'fa-cash-register' },
-        STORE: { title: 'مستندات المخازن والمشتريات (UZS)', color: 'amber', icon: 'fa-boxes-stacked' }
+        STORE: { title: 'مستندات المخازن والمشتريات والجرد والهدر (UZS)', color: 'amber', icon: 'fa-boxes-stacked' }
       }[domain];
 
       container.innerHTML = `
@@ -1411,6 +1552,8 @@
           </div>`;
       }).join('');
 
+      const multiRowHTML = schema.multiRowType ? buildMultiRowBuilderHTML(schema.multiRowType) : '';
+
       document.getElementById('dynamic-doc-form-wrapper').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h4 class="text-sm font-extrabold text-blue-900 flex items-center gap-2">
@@ -1436,6 +1579,7 @@
             </div>` : ''}
 
           ${fieldsHTML}
+          ${multiRowHTML}
 
           <div class="sm:col-span-2 lg:col-span-3">
             <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات إضافية</label>
@@ -1451,6 +1595,13 @@
         </form>
       `;
 
+      if (schema.multiRowType === 'ORDER_SHEET') {
+        addOrderSheetRow();
+      } else if (schema.multiRowType === 'HANDOVER_NOTE') {
+        addHandoverRow('handover-kitchen-rows');
+        addHandoverRow('handover-barista-rows');
+      }
+
       document.getElementById('create-doc-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -1461,6 +1612,35 @@
           const cleanLabel = f.label.replace('*', '').trim();
           details[cleanLabel] = raw[f.name] || '';
         });
+
+        if (schema.multiRowType === 'ORDER_SHEET') {
+          const rows = Array.from(document.querySelectorAll('.order-item-row')).map((tr, i) => {
+            const name = tr.querySelector('.item-name').value.trim();
+            const cur = tr.querySelector('.item-current').value.trim();
+            const req = tr.querySelector('.item-required').value.trim();
+            return `${i + 1}. ${name} | الرصيد الحالي: ${cur} | الكمية المطلوبة: ${req}`;
+          });
+          details['أصناف طلب الاحتياجات (الصنف | الرصيد الحالي | الكمية المطلوبة)'] = rows.join('\n');
+        }
+
+        if (schema.multiRowType === 'HANDOVER_NOTE') {
+          const kitchenRows = Array.from(document.querySelectorAll('.kitchen-item-row')).map((tr, i) => {
+            const name = tr.querySelector('.ho-name').value.trim();
+            const cur = tr.querySelector('.ho-current').value.trim();
+            const req = tr.querySelector('.ho-requested').value.trim();
+            const rec = tr.querySelector('.ho-received').value.trim();
+            return `${i + 1}. ${name} | الحالي: ${cur} | المطلوب: ${req} | المستلم: ${rec}`;
+          });
+          const baristaRows = Array.from(document.querySelectorAll('.barista-item-row')).map((tr, i) => {
+            const name = tr.querySelector('.ho-name').value.trim();
+            const cur = tr.querySelector('.ho-current').value.trim();
+            const req = tr.querySelector('.ho-requested').value.trim();
+            const rec = tr.querySelector('.ho-received').value.trim();
+            return `${i + 1}. ${name} | الحالي: ${cur} | المطلوب: ${req} | المستلم: ${rec}`;
+          });
+          details['جدول استلام المطبخ (الصنف | الرصيد الحالي | المطلوب | المستلم)'] = kitchenRows.join('\n');
+          details['جدول استلام البار (الصنف | الرصيد الحالي | المطلوب | المستلم)'] = baristaRows.join('\n');
+        }
 
         setLoading(true, 'جاري حفظ وإرسال المستند...');
         try {
@@ -1533,6 +1713,7 @@
       `).join('');
 
       const isHRDisciplinaryOrHire = d['نوع المستند'].includes('جزاء') || d['نوع المستند'].includes('تعيين') || d['نوع المستند'].includes('إنهاء');
+      const isInternalHandover = d['نوع المستند'].includes('إذن تسليم واستلام داخلي');
 
       const html = `
         <div dir="rtl" class="border-2 border-slate-900 rounded-2xl p-6 bg-white text-slate-900">
@@ -1564,6 +1745,21 @@
               </tr>
             </tbody>
           </table>
+
+          ${isInternalHandover ? `
+            <div class="grid grid-cols-2 gap-3 mb-5 text-xs">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300">
+                <p class="font-extrabold text-amber-950 mb-1">1. استلام المطبخ (توقيع الشيف)</p>
+                <p class="text-slate-700 font-bold">الشيف: ${escapeHTML(detailsObj['اسم الشيف المستلم للمطبخ'] || '....................')}</p>
+                <p class="text-slate-600 mt-1">التوقيع: ........................................</p>
+              </div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-300">
+                <p class="font-extrabold text-blue-950 mb-1">2. استلام البار (توقيع الباريستا)</p>
+                <p class="text-slate-700 font-bold">الباريستا: ${escapeHTML(detailsObj['اسم الباريستا المستلم للبار'] || '....................')}</p>
+                <p class="text-slate-600 mt-1">التوقيع: ........................................</p>
+              </div>
+            </div>
+          ` : ''}
 
           ${isHRDisciplinaryOrHire ? `
             <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-slate-800 mb-5 leading-relaxed">
@@ -1629,7 +1825,7 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">المجموعة الوظيفية *</label>
               <select name="role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-bold">
-                <option value="EMPLOYEE">موظف / باريستا (HR فقط)</option>
+                <option value="EMPLOYEE">موظف / شيف / باريستا (HR + طلب ومخزن)</option>
                 <option value="CASHIER">مجموعة الكاشير (خزينة + HR)</option>
                 <option value="STOREKEEPER">مجموعة المخازن (مخازن + HR)</option>
                 <option value="MANAGER">مدير المقهى (اعتماد أول)</option>

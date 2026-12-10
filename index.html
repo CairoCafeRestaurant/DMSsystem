@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام إدارة مستندات المطعم (DMS) | العملة (د.ك)</title>
+  <title>Cairo Café DMS | نظام إدارة مستندات المطعم (UZS)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -63,11 +63,11 @@
       <div class="lg:col-span-5 bg-gradient-to-b from-slate-900 to-blue-950 text-white p-7 flex flex-col justify-between">
         <div>
           <div class="w-14 h-14 bg-amber-500/20 backdrop-blur rounded-2xl flex items-center justify-center text-2xl mb-5 border border-amber-400/30">
-            <i class="fa-solid fa-utensils text-amber-400"></i>
+            <i class="fa-solid fa-mug-hot text-amber-400"></i>
           </div>
-          <h1 class="text-2xl font-extrabold leading-snug mb-2">نظام إدارة مستندات المطعم (DMS)</h1>
+          <h1 class="text-2xl font-extrabold leading-snug mb-2">Cairo Café - نظام DMS</h1>
           <p class="text-slate-300 text-xs leading-relaxed mb-5">
-            أتمتة كاملة لدورة المستندات والاعتمادات (<span class="font-bold text-amber-300">موظف ⬅️ مدير ⬅️ مالك</span>) بالعملة الكويتية (<span class="font-bold text-amber-300">د.ك</span>) للموارد البشرية، الكاشير، والمخازن.
+            أتمتة دورة المستندات والاعتمادات (<span class="font-bold text-amber-300">موظف ⬅️ مدير ⬅️ مالك</span>) بالعملة الأوزبكية (<span class="font-bold text-amber-300">السوم الأوزبكي - UZS</span>) ومتوافق مع قانون العمل لجمهورية أوزبكستان واللائحة الداخلية.
           </p>
         </div>
 
@@ -80,7 +80,7 @@
             <span class="font-mono text-slate-300">owner / owner123</span>
           </button>
           <button type="button" onclick="quickFillLogin('manager', 'mgr123')" class="w-full text-right px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
-            <span><i class="fa-solid fa-user-tie text-emerald-400 ml-1.5"></i> مدير المطعم (MANAGER)</span>
+            <span><i class="fa-solid fa-user-tie text-emerald-400 ml-1.5"></i> مدير المقهى (MANAGER)</span>
             <span class="font-mono text-slate-300">manager / mgr123</span>
           </button>
           <button type="button" onclick="quickFillLogin('cashier', 'csh123')" class="w-full text-right px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
@@ -92,7 +92,7 @@
             <span class="font-mono text-slate-300">store / str123</span>
           </button>
           <button type="button" onclick="quickFillLogin('emp', 'emp123')" class="w-full text-right px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
-            <span><i class="fa-solid fa-id-badge text-rose-400 ml-1.5"></i> موظف مطبخ (EMPLOYEE)</span>
+            <span><i class="fa-solid fa-id-badge text-rose-400 ml-1.5"></i> موظف / باريستا (EMPLOYEE)</span>
             <span class="font-mono text-slate-300">emp / emp123</span>
           </button>
         </div>
@@ -103,7 +103,7 @@
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-xl font-extrabold text-slate-800">تسجيل الدخول للبوابة</h2>
-            <p class="text-xs text-slate-500 mt-1">تظهر لك المستندات والصلاحيات المخصصة لمجموعتك تلقائياً</p>
+            <p class="text-xs text-slate-500 mt-1">جمهورية أوزبكستان - نظام الأرشفة والرقابة الإدارية</p>
           </div>
           <span id="connection-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
             <i class="fa-solid fa-flask ml-1"></i> وضع تجريبي محلي
@@ -140,7 +140,7 @@
               </label>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycbyWbHe5MMDtj029RFpp240PYeWMnoFVLfehmIo6-pZvv5LDyhVxCNflpwxTV9x-ZaauiA/exec"
+              <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycbzIkGAoI8PRhfYb8x7b0p5Qatz1LsxtptRqYSSUo6ejR4XMAouKoN4pVIMpO4ZYacmftw/exec"
                 class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono text-left focus:border-blue-600 outline-none" dir="ltr" />
               <button type="button" onclick="saveGasUrlFromLogin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition whitespace-nowrap">
                 <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ الرابط
@@ -171,11 +171,11 @@
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 text-lg shadow-lg shadow-amber-500/20">
-            <i class="fa-solid fa-utensils"></i>
+            <i class="fa-solid fa-mug-hot"></i>
           </div>
           <div>
-            <h1 class="font-extrabold text-sm text-white">إدارة مستندات المطعم</h1>
-            <p class="text-[11px] text-slate-400">Restaurant DMS (د.ك)</p>
+            <h1 class="font-extrabold text-sm text-white">Cairo Café DMS</h1>
+            <p class="text-[11px] text-slate-400">أوزبكستان (سوم UZS)</p>
           </div>
         </div>
         <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-2">
@@ -252,7 +252,7 @@
 
   <script>
     // =========================================================================
-    // 1. تعريف الصلاحيات، المجموعات، وقوالب المستندات الديناميكية
+    // 1. تعريف الصلاحيات، المجموعات، وقوالب المستندات وفق قانون العمل الأوزبكي
     // =========================================================================
     const ROLE_PERMISSIONS = {
       OWNER: ['dashboard', 'hr-docs', 'cashier-docs', 'store-docs', 'approvals', 'users', 'audit', 'settings'],
@@ -264,15 +264,17 @@
 
     const ROLE_LABELS = {
       OWNER: 'المالك',
-      MANAGER: 'مدير المطعم',
+      MANAGER: 'مدير المقهى',
       CASHIER: 'مجموعة الكاشير',
       STOREKEEPER: 'مجموعة المخازن',
       EMPLOYEE: 'موظف'
     };
 
     const OWNER_APPROVAL_REQUIRED = [
-      'قرار تعيين موظف',
-      'قرار إنهاء خدمات / فصل',
+      'قرار تعيين موظف (قانون العمل الأوزبكي)',
+      'قرار إنهاء عقد عمل / فصل (مادة 161 ТК РУз)',
+      'قرار جزاء تأديبي / خصم (مواد 312-315 ТК РУз)',
+      'صرف حوافز ومكافآت شهرية (مادة 299 ТК РУз)',
       'سند صرف نقدي',
       'تسوية عهدة نقدية',
       'جرد صندوق يومي (Z-Report)',
@@ -280,36 +282,36 @@
     ];
 
     const NAV_ITEMS = [
-      { key: 'dashboard', label: 'لوحة القيادة والرقابة', subtitle: 'مؤشرات الاعتماد والتدفقات النقدية والمشتريات (د.ك)', icon: 'fa-chart-pie' },
+      { key: 'dashboard', label: 'لوحة القيادة والرقابة', subtitle: 'مؤشرات الاعتماد والتدفقات النقدية والمشتريات بالسوم الأوزبكي (UZS)', icon: 'fa-chart-pie' },
       { key: 'approvals', label: 'صندوق الاعتمادات', subtitle: 'مراجعة واعتماد المستندات المعلقة حسب التسلسل الإداري', icon: 'fa-stamp' },
-      { key: 'hr-docs', label: 'مستندات الموارد البشرية (HR)', subtitle: 'التعيين، الفصل، الإنذارات، الإجازات بأنواعها، الأذونات، وإقرار العودة', icon: 'fa-users-rectangle' },
-      { key: 'cashier-docs', label: 'مستندات الكاشير والخزينة', subtitle: 'سندات القبض والصرف، تسوية العهدة، وجرد الصندوق اليومي', icon: 'fa-cash-register' },
+      { key: 'hr-docs', label: 'الموارد البشرية واللائحة (HR)', subtitle: 'التعيين، الفصل (م161)، الجزاءات (م312)، الحوافز (م299)، الإجازات والأذونات', icon: 'fa-users-rectangle' },
+      { key: 'cashier-docs', label: 'مستندات الكاشير والخزينة', subtitle: 'سندات القبض والصرف، تسوية العهدة، وجرد الصندوق اليومي (UZS)', icon: 'fa-cash-register' },
       { key: 'store-docs', label: 'مستندات المخازن والمشتريات', subtitle: 'طلبات وأوامر الشراء، التوريد، وصرف البضاعة للمطبخ والبار والثلاجة', icon: 'fa-boxes-stacked' },
       { key: 'users', label: 'المستخدمون والمجموعات', subtitle: 'إدارة حسابات الموظفين وتعيين المجموعات الوظيفية', icon: 'fa-user-shield' },
       { key: 'audit', label: 'سجل التدقيق والرقابة', subtitle: 'تتبع كافة حركات الإنشاء والاعتماد والرفض في النظام', icon: 'fa-shield-halved' },
       { key: 'settings', label: 'إعدادات الربط السحابي', subtitle: 'ربط الواجهة بـ Google Apps Script وتهيئة الجداول', icon: 'fa-gear' }
     ];
 
-    // تعريف نماذج المستندات الديناميكية لكل نطاق
+    // تعريف نماذج المستندات الديناميكية متوافقة مع قانون العمل لجمهورية أوزبكستان ولائحة Cairo Café
     const DOCUMENT_SCHEMAS = {
       HR: [
         {
-          type: 'طلب إجازة (سنوية / مرضية / مدفوعة / مخصومة)',
+          type: 'طلب إجازة (سنوية / مرضية / مدفوعة / بدون راتب)',
           icon: 'fa-calendar-days',
           adminOnly: false,
           hasAmount: false,
           targetLabel: 'اسم الموظف مقدم الطلب',
           fields: [
-            { name: 'leaveType', label: 'نوع الإجازة *', type: 'select', options: ['إجازة سنوية (مدفوعة الأجر)', 'إجازة مرضية (بتقرير طبي)', 'إجازة طارئة مدفوعة الأجر', 'إجازة بدون راتب (مخصومة الأجر)'] },
+            { name: 'leaveType', label: 'نوع الإجازة (وفق قانون العمل الأوزبكي) *', type: 'select', options: ['إجازة عمل سنوية مدفوعة الأجر (مادة 217 ТК РУз)', 'إجازة مرضية (بشهادة عجز مؤقت عن العمل)', 'إجازة اجتماعية / طارئة مدفوعة الأجر', 'إجازة بدون أجر بموافقة الإدارة (مادة 241 ТК РУз)'] },
             { name: 'startDate', label: 'تاريخ بداية الإجازة *', type: 'date', required: true },
             { name: 'endDate', label: 'تاريخ نهاية الإجازة *', type: 'date', required: true },
-            { name: 'daysCount', label: 'عدد الأيام *', type: 'number', required: true },
+            { name: 'daysCount', label: 'عدد أيام التقويم *', type: 'number', required: true },
             { name: 'replacementEmp', label: 'الموظف البديل أثناء الإجازة', type: 'text' },
-            { name: 'reason', label: 'سبب الإجازة / رقم التقرير الطبي', type: 'text' }
+            { name: 'reason', label: 'سبب الإجازة / رقم الشهادة الطبية', type: 'text' }
           ]
         },
         {
-          type: 'إقرار عودة من إجازة',
+          type: 'إقرار عودة ومباشرة عمل',
           icon: 'fa-person-walking-arrow-right',
           adminOnly: false,
           hasAmount: false,
@@ -322,7 +324,7 @@
           ]
         },
         {
-          type: 'إذن انصراف / استئذان',
+          type: 'إذن انصراف / استئذان أثناء الوردية',
           icon: 'fa-clock',
           adminOnly: false,
           hasAmount: false,
@@ -332,61 +334,150 @@
             { name: 'fromTime', label: 'من الساعة *', type: 'time', required: true },
             { name: 'toTime', label: 'إلى الساعة *', type: 'time', required: true },
             { name: 'permType', label: 'نوع الاستئذان', type: 'select', options: ['استئذان شخصي', 'مراجعة طبية', 'مهمة عمل خارجية'] },
-            { name: 'reason', label: 'السبب التفصيلي *', type: 'text', required: true }
+            { name: 'reason', label: 'السبب التفصيلي (تجنب مخالفة ترك مكان العمل) *', type: 'text', required: true }
           ]
         },
         {
-          type: 'إثبات غياب موظف',
-          icon: 'fa-user-xmark',
+          type: 'قرار جزاء تأديبي / خصم (مواد 312-315 ТК РУз)',
+          icon: 'fa-gavel',
           adminOnly: true,
-          hasAmount: false,
-          targetLabel: 'اسم الموظف المتغيب *',
-          fields: [
-            { name: 'absenceDate', label: 'تاريخ الغياب *', type: 'date', required: true },
-            { name: 'absenceStatus', label: 'تصنيف الغياب', type: 'select', options: ['غياب بدون إذن مسبق (يُخصم)', 'غياب بعذر مقبول', 'تأخير جسيم عن الوردية'] },
-            { name: 'deductionAction', label: 'الإجراء المالي المقترح', type: 'select', options: ['خصم يوم واحد', 'خصم يومين (لائحة الجزاءات)', 'بدون خصم / لفت نظر'] }
-          ]
-        },
-        {
-          type: 'إنذار تأديبي',
-          icon: 'fa-triangle-exclamation',
-          adminOnly: true,
-          hasAmount: false,
+          hasAmount: true,
+          amountLabel: 'قيمة الغرامة أو التعويض المالي (سوم UZS)',
           targetLabel: 'اسم الموظف المخالف *',
           fields: [
-            { name: 'warningLevel', label: 'درجة الإنذار *', type: 'select', options: ['لفت نظر كتابي', 'إنذار أول', 'إنذار ثانٍ', 'إنذار نهائي بالفصل'] },
-            { name: 'violationType', label: 'نوع المخالفة *', type: 'select', options: ['مخالفة اشتراطات النظافة وسلامة الغذاء', 'التأخير المتكرر / الغياب', 'سوء التعامل مع العملاء أو الزملاء', 'إهمال عهدة أو إتلاف معدات', 'مخالفة تعليمات التشغيل'] },
-            { name: 'incidentDate', label: 'تاريخ الواقعة *', type: 'date', required: true },
-            { name: 'penaltyDetails', label: 'الجزاء المترتب والوصف *', type: 'text', required: true }
+            {
+              name: 'violationItem',
+              label: 'بند المخالفة وفق لائحة Cairo Café الداخلية *',
+              type: 'select',
+              options: [
+                '1.1 التأخير عن الوردية (15-30 دقيقة): 1: إنذار كتابي | 2: غرامة 10% | 3: غرامة 20% أو إنهاء العقد',
+                '1.2 التأخير أكثر من 30 دقيقة: 1: غرامة 10% | 2: غرامة 25% | 3: إنهاء عقد العمل',
+                '1.3 الغياب يوماً كاملاً دون عذر مقبول (مخالفة جسيمة - مادة 161): 1: غرامة 30% أو إنهاء فوري | 2: إنهاء فوري',
+                '1.4 ترك مكان العمل أثناء الوردية دون إذن (مخالفة جسيمة): 1: غرامة 20% | 2: غرامة 40% | 3: إنهاء العقد',
+                '2.1 عدم الالتزام بالزي الرسمي أو النظافة الشخصية: 1: إنذار كتابي | 2: غرامة 15% | 3: غرامة 30%',
+                '2.2 إهمال نظافة محطة العمل أو الماكينات عند الإغلاق: 1: إنذار كتابي | 2: غرامة 20% | 3: غرامة 35%',
+                '2.3 تخزين مواد منتهية الصلاحية أو مخالفة السلامة الصحية (جسيمة): 1: غرامة 30% | 2: غرامة 50% | 3: إنهاء فوري',
+                '3.1 استخدام الهاتف الشخصي في الصالة أو البار أمام الضيوف: 1: إنذار كتابي | 2: غرامة 10% | 3: غرامة 20%',
+                '3.2 الجدال أو رفع الصوت مع زميل أو مدير أمام العملاء (جسيمة): 1: غرامة 25% | 2: غرامة 45% | 3: إنهاء العقد',
+                '3.3 سوء التعامل أو التلفظ على عميل (مخالفة جسيمة): 1: غرامة 50% أو إنهاء العقد | 2: إنهاء العقد فوراً',
+                '3.4 عدم الالتزام بمحاضر استلام وتسليم الوردية والجرد اليومي: 1: إنذار كتابي | 2: غرامة 15% | 3: غرامة 30%',
+                '3.5 سوء استخدام ماكينات القهوة أو المعدات أو إتلافها بالإهمال (م337-344): 1: إنذار + تعويض | 2: غرامة 30% + تعويض | 3: إنهاء + تعويض',
+                '3.6 عجز في صندوق الكاشير أو عهدة المخزون ناتج عن إهمال (م337-344): 1: إنذار + تعويض العجز | 2: غرامة 30% + تعويض | 3: إنهاء العقد (فقدان الثقة م161)'
+              ]
+            },
+            {
+              name: 'occurrenceCount',
+              label: 'تكرار المخالفة *',
+              type: 'select',
+              options: ['المرة الأولى (1-й раз)', 'المرة الثانية (2-й раз)', 'المرة الثالثة (3-й раз)']
+            },
+            {
+              name: 'appliedPenalty',
+              label: 'العقوبة التأديبية الواحدة المقررة (حظر تعدد العقوبات - م313) *',
+              type: 'select',
+              options: [
+                'إنذار كتابي (Выговор)',
+                'غرامة 10% من متوسط الأجر الشهري',
+                'غرامة 15% من متوسط الأجر الشهري',
+                'غرامة 20% من متوسط الأجر الشهري',
+                'غرامة 25% من متوسط الأجر الشهري',
+                'غرامة 30% (الحد الأقصى العادي - مادة 312)',
+                'غرامة 35% (مخالفة جسيمة منصوص عليها باللائحة)',
+                'غرامة 40% (مخالفة جسيمة منصوص عليها باللائحة)',
+                'غرامة 45% (مخالفة جسيمة منصوص عليها باللائحة)',
+                'غرامة 50% (الحد الأقصى للمخالفات الجسيمة - مادة 312)',
+                'إحالة لإنهاء عقد العمل (مادة 161)'
+              ]
+            },
+            {
+              name: 'writtenExplanationStatus',
+              label: 'إجراء التفسير الكتابي الإلزامي (مادة 313 ТК РУз) *',
+              type: 'select',
+              options: [
+                'تم استلام إفادة / تفسير كتابي من الموظف وأُرفق بالملف',
+                'رفض الموظف تقديم التفسير وحُرر محضر رسمي بحضور شاهدين (مادة 313)'
+              ]
+            },
+            { name: 'incidentDate', label: 'تاريخ وقوع المخالفة (سقوط الحق بعد 6 أشهر / شهر من الاكتشاف - م314) *', type: 'date', required: true },
+            { name: 'materialDamageNote', label: 'تعويض الضرر المادي أو العجز (التزام مستقل - م337) ووقائع المخالفة *', type: 'text', required: true }
           ]
         },
         {
-          type: 'قرار تعيين موظف',
+          type: 'صرف حوافز ومكافآت شهرية (مادة 299 ТК РУз)',
+          icon: 'fa-award',
+          adminOnly: true,
+          hasAmount: true,
+          amountLabel: 'قيمة المكافأة المعتمدة (سوم UZS) *',
+          targetLabel: 'اسم الموظف أو الفريق المستحق *',
+          fields: [
+            {
+              name: 'bonusCategory',
+              label: 'نوع الحافز وفق لائحة Cairo Café (مادة 299) *',
+              type: 'select',
+              options: [
+                'حافز الأداء الفردي - الشريحة الذهبية (95-100 درجة): مكافأة مالية + شهادة موظف الشهر + أولوية أيام الراحة',
+                'حافز الأداء الفردي - الشريحة الفضية (90-94 درجة): مكافأة مالية بحسب تقدير الإدارة',
+                'حافز الأداء الفردي - الشريحة البرونزية (80-89 درجة): مكافأة عينية (قسيمة وجبات/مشروبات مجانية)',
+                'بونص المبيعات الجماعي (Target Bonus 1%-2%): حصة مدير المقهى (30%)',
+                'بونص المبيعات الجماعي (Target Bonus 1%-2%): حصة الشيف وفريق المطبخ (25%)',
+                'بونص المبيعات الجماعي (Target Bonus 1%-2%): حصة الباريستا والويتر والكاشير بالتساوي (45%)'
+              ]
+            },
+            { name: 'monthlyScore', label: 'درجة التقييم الشهري (يشترط ألا تقل عن 75 درجة لبونص المبيعات) *', type: 'number', required: true },
+            {
+              name: 'noActivePenaltyCheck',
+              label: 'التحقق من السجل التأديبي (الفقرة 5 مادة 299 ومادة 315) *',
+              type: 'select',
+              options: ['تم التحقق: لا يوجد على الموظف أي جزاء تأديبي سارٍ خلال آخر 12 شهراً']
+            },
+            { name: 'bonusMonth', label: 'شهر الاستحقاق *', type: 'text', required: true }
+          ]
+        },
+        {
+          type: 'قرار تعيين موظف (قانون العمل الأوزبكي)',
           icon: 'fa-user-plus',
           adminOnly: true,
           hasAmount: true,
-          amountLabel: 'الراتب الشهري المتفق عليه (د.ك) *',
-          targetLabel: 'اسم الموظف الجديد رباعي *',
+          amountLabel: 'الراتب الشهري الإجمالي المتفق عليه (سوم UZS) *',
+          targetLabel: 'الاسم الكامل للموظف (Ф.И.О.) *',
           fields: [
-            { name: 'civilId', label: 'الرقم المدني / الجواز *', type: 'text', required: true },
+            { name: 'pinflOrPassport', label: 'الرقم الشخصي (PINFL) / رقم جواز السفر *', type: 'text', required: true },
             { name: 'jobTitle', label: 'المسمى الوظيفي *', type: 'text', required: true },
-            { name: 'department', label: 'القسم التابع له *', type: 'select', options: ['المطبخ الرئيسي', 'البار والمشروبات', 'الصالة والضيافة', 'الكاشير', 'المخازن', 'التوصيل (الدليفري)', 'النظافة والخدمات'] },
+            { name: 'department', label: 'القسم التابع له *', type: 'select', options: ['البار والمشروبات (Barista)', 'المطبخ الرئيسي (Kitchen)', 'الصالة والضيافة (Hall)', 'الكاشير (Cashier)', 'المخازن (Store)', 'التوصيل (Delivery)', 'النظافة والخدمات'] },
             { name: 'joinDate', label: 'تاريخ مباشرة العمل *', type: 'date', required: true },
-            { name: 'probationDays', label: 'فترة التجربة (يوم)', type: 'number', defaultVal: '90' }
+            { name: 'probationDays', label: 'فترة التجربة (بحد أقصى 90 يوماً - قانون العمل الأوزبكي)', type: 'number', defaultVal: '90' },
+            {
+              name: 'bylawReceiptAck',
+              label: 'إقرار الموظف بالعلم والموافقة على اللائحة الداخلية *',
+              type: 'select',
+              options: ['أقر الموظف بقراءة وفهم واستلام نسخة من اللائحة الداخلية للحوافز والجزاءات لـ Cairo Café ووقع بالالتزام بها']
+            }
           ]
         },
         {
-          type: 'قرار إنهاء خدمات / فصل',
+          type: 'قرار إنهاء عقد عمل / فصل (مادة 161 ТК РУз)',
           icon: 'fa-user-slash',
           adminOnly: true,
           hasAmount: true,
-          amountLabel: 'قيمة المستحقات النهائية / مكافأة نهاية الخدمة (د.ك)',
-          targetLabel: 'اسم الموظف المنهى خدماته *',
+          amountLabel: 'إجمالي المستحقات النهائية والتعويضات / الخصومات (سوم UZS)',
+          targetLabel: 'الاسم الكامل للموظف (Ф.И.О.) *',
           fields: [
-            { name: 'terminationType', label: 'سبب إنهاء الخدمة *', type: 'select', options: ['فصل تأديبي (مادة 41)', 'استقالة مقبولة', 'انتهاء عقد العمل', 'عدم اجتياز فترة التجربة'] },
-            { name: 'lastWorkingDay', label: 'آخر يوم عمل فعلي *', type: 'date', required: true },
-            { name: 'clearanceStatus', label: 'حالة إخلاء الطرف والعهدة *', type: 'select', options: ['تم إخلاء الطرف وتسليم العهدة', 'بانتظار تسوية العهدة'] },
-            { name: 'legalNotes', label: 'الحيثيات والأسباب التفصيلية *', type: 'text', required: true }
+            {
+              name: 'terminationType',
+              label: 'الأساس القانوني لإنهاء عقد العمل (ТК РУз) *',
+              type: 'select',
+              options: [
+                'إنهاء العقد بسبب مخالفة جسيمة لواجبات العمل (الفقرة 5 من الجزء 2 مادة 161 ТК РУз)',
+                'إنهاء العقد لتكرار الإخلال بواجبات العمل مع وجود جزاء سارٍ (الفقرة 4 من الجزء 2 مادة 161 ТК РУз)',
+                'فقدان الثقة بسبب عجز أو مخالفة مالية في العهدة/الصندوق (مادة 161 ТК РУз)',
+                'إنهاء عقد العمل بمبادرة العامل / استقالة (مادة 160 ТК РУз)',
+                'انتهاء مدة عقد العمل محدد المدة (مادة 158 ТК РУз)',
+                'عدم اجتياز فترة التجربة (مادة 132 ТК РУз)'
+              ]
+            },
+            { name: 'lastWorkingDay', label: 'تاريخ إنهاء العقد وآخر يوم عمل فعلي *', type: 'date', required: true },
+            { name: 'clearanceStatus', label: 'حالة إخلاء الطرف وتسليم العهدة *', type: 'select', options: ['تم إخلاء الطرف وتسليم العهدة بالكامل', 'يوجد عجز/تلفيات تُخصم من المستحقات النهائية (م337)'] },
+            { name: 'legalNotes', label: 'رقم محضر التحقيق / التفسير الكتابي والحيثيات القانونية *', type: 'text', required: true }
           ]
         }
       ],
@@ -395,23 +486,23 @@
           type: 'سند قبض نقدي',
           icon: 'fa-hand-holding-dollar',
           hasAmount: true,
-          amountLabel: 'المبلغ المقبوض (د.ك) *',
+          amountLabel: 'المبلغ المقبوض (سوم UZS) *',
           targetLabel: 'استلمنا من السيد / الجهة *',
           fields: [
-            { name: 'paymentMethod', label: 'طريقة القبض *', type: 'select', options: ['نقدي (كاش)', 'كي نت (K-NET)', 'رابط دفع إلكتروني', 'تحويل بنكي'] },
-            { name: 'revenueSource', label: 'بيان / مصدر القبض *', type: 'select', options: ['مبيعات صالة وتيك أواي', 'تحصيل شركات التوصيل (طلبات/ديليفرو)', 'عربون حجز بوفيه / ولائم', 'توريد فرق صندوق', 'إيرادات أخرى'] },
-            { name: 'referenceNo', label: 'رقم المرجع / الفاتورة', type: 'text' }
+            { name: 'paymentMethod', label: 'طريقة القبض في أوزبكستان *', type: 'select', options: ['نقدي (سوم UZS)', 'بطاقة Uzcard / Humo (Terminal)', 'دفع إلكتروني (Click / Payme / Uzum)', 'تحويل بنكي (Перечисление)'] },
+            { name: 'revenueSource', label: 'بيان / مصدر القبض *', type: 'select', options: ['مبيعات صالة وتيك أواي', 'تحصيل تطبيقات التوصيل (Yandex Eats / Uzum Tezkor / Express24)', 'عربون حجز مناسبات / بوفيه', 'توريد فرق صندوق', 'إيرادات أخرى'] },
+            { name: 'referenceNo', label: 'رقم الشيك الضريبي (QR Fiscal Receipt) / المرجع', type: 'text' }
           ]
         },
         {
           type: 'سند صرف نقدي',
           icon: 'fa-money-bill-transfer',
           hasAmount: true,
-          amountLabel: 'المبلغ المصروف (د.ك) *',
+          amountLabel: 'المبلغ المصروف (سوم UZS) *',
           targetLabel: 'يصرف إلى السيد / المورد *',
           fields: [
-            { name: 'expenseCategory', label: 'بند الصرف *', type: 'select', options: ['مشتريات طارئة للمطبخ (خضار/خبز/ثلج)', 'صيانة معدات عاجلة', 'سلفة موظف', 'مصاريف نثرية وضيافة', 'سداد فاتورة مورد نقدي'] },
-            { name: 'invoiceNo', label: 'رقم الفاتورة المرفقة *', type: 'text', required: true },
+            { name: 'expenseCategory', label: 'بند الصرف *', type: 'select', options: ['مشتريات طارئة للمطبخ والبار (حليب/فواكه/ثلج/مخبوزات)', 'صيانة معدات وماكينات القهوة', 'سلفة موظف (تُخصم بحد أقصى 50% من الراتب - م270)', 'مصاريف نثرية وضيافة', 'سداد فاتورة مورد نقدي'] },
+            { name: 'invoiceNo', label: 'رقم الفاتورة / الإيصال الضريبي *', type: 'text', required: true },
             { name: 'description', label: 'شرح تفصيلي لسبب الصرف *', type: 'text', required: true }
           ]
         },
@@ -419,12 +510,12 @@
           type: 'تسوية عهدة نقدية',
           icon: 'fa-scale-balanced',
           hasAmount: true,
-          amountLabel: 'إجمالي المصروف الفعلي من العهدة (د.ك) *',
+          amountLabel: 'إجمالي المصروف الفعلي من العهدة (سوم UZS) *',
           targetLabel: 'اسم صاحب العهدة *',
           fields: [
-            { name: 'custodyTotal', label: 'أصل مبلغ العهدة المستلمة (د.ك) *', type: 'number', required: true },
+            { name: 'custodyTotal', label: 'أصل مبلغ العهدة المستلمة (سوم UZS) *', type: 'number', required: true },
             { name: 'invoicesCount', label: 'عدد الفواتير المرفقة للتسوية *', type: 'number', required: true },
-            { name: 'returnedCash', label: 'المبلغ النقدي المرتجع للصندوق (د.ك) *', type: 'number', required: true },
+            { name: 'returnedCash', label: 'المبلغ النقدي المرتجع للصندوق (سوم UZS) *', type: 'number', required: true },
             { name: 'custodyNotes', label: 'بيان بنود الصرف في العهدة *', type: 'text', required: true }
           ]
         },
@@ -432,15 +523,15 @@
           type: 'جرد صندوق يومي (Z-Report)',
           icon: 'fa-calculator',
           hasAmount: true,
-          amountLabel: 'إجمالي المبيعات الفعلية المسلمة (د.ك) *',
+          amountLabel: 'إجمالي المبيعات الفعلية المسلمة (سوم UZS) *',
           targetLabel: 'الوردية / جهاز الكاشير *',
           fields: [
-            { name: 'shiftName', label: 'الوردية *', type: 'select', options: ['الوردية الصباحية', 'الوردية المسائية', 'إغلاق اليوم الكامل'] },
-            { name: 'posSystemTotal', label: 'إجمالي مبيعات نظام الكاشير (POS) (د.ك) *', type: 'number', required: true },
-            { name: 'cashActual', label: 'الجرد النقدي الفعلي بالدرج (د.ك) *', type: 'number', required: true },
-            { name: 'knetActual', label: 'إجمالي إيصالات الكي نت (K-NET) (د.ك) *', type: 'number', required: true },
-            { name: 'deliveryApps', label: 'مبيعات تطبيقات التوصيل (آجل) (د.ك)', type: 'number', defaultVal: '0' },
-            { name: 'varianceNote', label: 'تبرير العجز أو الزيادة (إن وجد)', type: 'text' }
+            { name: 'shiftName', label: 'الوردية *', type: 'select', options: ['الوردية الصباحية', 'الوردية المسائية', 'إغلاق اليوم الكامل (Z-Report)'] },
+            { name: 'posSystemTotal', label: 'إجمالي مبيعات نظام الكاشير والضريبة (POS) (سوم) *', type: 'number', required: true },
+            { name: 'cashActual', label: 'الجرد النقدي الفعلي بالدرج (سوم) *', type: 'number', required: true },
+            { name: 'terminalActual', label: 'إجمالي أجهزة الدفع (Uzcard / Humo / Click / Payme) (سوم) *', type: 'number', required: true },
+            { name: 'deliveryApps', label: 'مبيعات تطبيقات التوصيل (Yandex / Uzum / Express24) (سوم)', type: 'number', defaultVal: '0' },
+            { name: 'varianceNote', label: 'تبرير العجز أو الزيادة (يُحمل العجز بالإهمال للمسؤول وفق م337-344)', type: 'text' }
           ]
         }
       ],
@@ -449,7 +540,7 @@
           type: 'طلب شراء (PR)',
           icon: 'fa-file-circle-plus',
           hasAmount: true,
-          amountLabel: 'التكلفة التقديرية الإجمالية (د.ك)',
+          amountLabel: 'التكلفة التقديرية الإجمالية (سوم UZS)',
           targetLabel: 'القسم الطالب (المطبخ / البار / المخزن) *',
           fields: [
             { name: 'priority', label: 'درجة الأهمية *', type: 'select', options: ['عادي (توريد مجدول)', 'عاجل (نقص مخزون حرج)', 'طارئ (نفاذ صنف أساسي)'] },
@@ -461,24 +552,24 @@
           type: 'أمر شراء (PO)',
           icon: 'fa-file-signature',
           hasAmount: true,
-          amountLabel: 'إجمالي قيمة أمر الشراء (د.ك) *',
+          amountLabel: 'إجمالي قيمة أمر الشراء (سوم UZS) *',
           targetLabel: 'اسم المورد / الشركة الموردة *',
           fields: [
             { name: 'prReference', label: 'رقم طلب الشراء المرجعي', type: 'text' },
-            { name: 'paymentTerms', label: 'شروط الدفع *', type: 'select', options: ['نقدي عند الاستلام', 'آجل 15 يوم', 'آجل 30 يوم', 'تحويل بنكي مسبق'] },
-            { name: 'itemsList', label: 'تفاصيل الأصناف والكميات والأسعار الإفرادية *', type: 'textarea', required: true }
+            { name: 'paymentTerms', label: 'شروط الدفع *', type: 'select', options: ['نقدي (سوم) عند الاستلام', 'تحويل بنكي (Перечисление)', 'آجل 15 يوم', 'آجل 30 يوم'] },
+            { name: 'itemsList', label: 'تفاصيل الأصناف والكميات والأسعار الإفرادية بالسوم *', type: 'textarea', required: true }
           ]
         },
         {
           type: 'سند استلام بضاعة وتوريد للمخزن',
           icon: 'fa-truck-ramp-box',
           hasAmount: true,
-          amountLabel: 'قيمة فاتورة المورد المستلمة (د.ك) *',
+          amountLabel: 'قيمة فاتورة المورد المستلمة (سوم UZS) *',
           targetLabel: 'اسم المورد المسلّم *',
           fields: [
-            { name: 'supplierInvNo', label: 'رقم فاتورة / إشعار المورد *', type: 'text', required: true },
+            { name: 'supplierInvNo', label: 'رقم فاتورة / إشعار المورد (Накладная / ЭСФ) *', type: 'text', required: true },
             { name: 'storageLocation', label: 'موقع التخزين المستلم *', type: 'select', options: ['المخزن الجاف الرئيسي', 'ثلاجات التبريد (0° إلى 4°)', 'غرف التجميد (-18°)', 'مخزن مواد التعبئة والتغليف'] },
-            { name: 'qualityCheck', label: 'فحص الجودة والصلاحية *', type: 'select', options: ['مطابق للمواصفات والصلاحية ودرجة الحرارة', 'مطابق مع ملاحظات (تم تسجيلها)', 'مرفوض جزئياً'] },
+            { name: 'qualityCheck', label: 'فحص الجودة والصلاحية (يُمنع قبول أي مواد قريبة الانتهاء) *', type: 'select', options: ['مطابق للمواصفات والصلاحية ودرجة الحرارة', 'مطابق مع ملاحظات (تم تسجيلها)', 'مرفوض جزئياً'] },
             { name: 'itemsList', label: 'الأصناف والكميات المستلمة فعلياً *', type: 'textarea', required: true }
           ]
         },
@@ -497,13 +588,13 @@
     };
 
     // =========================================================================
-    // 2. محرك البيانات والوضع التجريبي (STATE & DEMO ENGINE)
+    // 2. محرك البيانات والوضع التجريبي (STATE & DEMO ENGINE - UZS)
     // =========================================================================
     const STORAGE_KEYS = {
-      GAS_URL: 'rest_dms_gas_url_v1',
-      DEMO_MODE: 'rest_dms_demo_mode_v1',
-      SESSION: 'rest_dms_session_v1',
-      DEMO_DB: 'rest_dms_demo_db_v1'
+      GAS_URL: 'cairo_cafe_dms_gas_url_v2',
+      DEMO_MODE: 'cairo_cafe_dms_demo_mode_v2',
+      SESSION: 'cairo_cafe_dms_session_v2',
+      DEMO_DB: 'cairo_cafe_dms_demo_db_uzs_v2'
     };
 
     let state = {
@@ -526,71 +617,74 @@
       const initialDB = {
         USERS: [
           { 'اسم المستخدم': 'owner', 'كلمة المرور': 'owner123', 'الاسم الكامل': 'أ. طارق الغانم (المالك)', 'المجموعة الوظيفية': 'OWNER', 'القسم': 'الإدارة العليا', 'الحالة': 'نشط' },
-          { 'اسم المستخدم': 'manager', 'كلمة المرور': 'mgr123', 'الاسم الكامل': 'أ. سامي العتيبي (مدير التشغيل)', 'المجموعة الوظيفية': 'MANAGER', 'القسم': 'إدارة المطعم', 'الحالة': 'نشط' },
-          { 'اسم المستخدم': 'cashier', 'كلمة المرور': 'csh123', 'الاسم الكامل': 'أحمد محمود (كاشير الصالة)', 'المجموعة الوظيفية': 'CASHIER', 'القسم': 'الكاشير والمبيعات', 'الحالة': 'نشط' },
-          { 'اسم المستخدم': 'store', 'كلمة المرور': 'str123', 'الاسم الكامل': 'خالد الدوسري (أمين المخزن)', 'المجموعة الوظيفية': 'STOREKEEPER', 'القسم': 'المخازن والمشتريات', 'الحالة': 'نشط' },
-          { 'اسم المستخدم': 'emp', 'كلمة المرور': 'emp123', 'الاسم الكامل': 'يوسف حسن (شيف المشويات)', 'المجموعة الوظيفية': 'EMPLOYEE', 'القسم': 'المطبخ الرئيسي', 'الحالة': 'نشط' }
+          { 'اسم المستخدم': 'manager', 'كلمة المرور': 'mgr123', 'الاسم الكامل': 'أ. سامي العتيبي (مدير المقهى)', 'المجموعة الوظيفية': 'MANAGER', 'القسم': 'إدارة المقهى', 'الحالة': 'نشط' },
+          { 'اسم المستخدم': 'cashier', 'كلمة المرور': 'csh123', 'الاسم الكامل': 'تيمور كريموف (كاشير الصالة)', 'المجموعة الوظيفية': 'CASHIER', 'القسم': 'الكاشير والمبيعات', 'الحالة': 'نشط' },
+          { 'اسم المستخدم': 'store', 'كلمة المرور': 'str123', 'الاسم الكامل': 'رستم أخميدوف (أمين المخزن)', 'المجموعة الوظيفية': 'STOREKEEPER', 'القسم': 'المخازن والمشتريات', 'الحالة': 'نشط' },
+          { 'اسم المستخدم': 'emp', 'كلمة المرور': 'emp123', 'الاسم الكامل': 'أليشير يوسوبوف (كبير الباريستا)', 'المجموعة الوظيفية': 'EMPLOYEE', 'القسم': 'البار والمشروبات', 'الحالة': 'نشط' }
         ],
         DOCUMENTS: [
           {
             'رقم المستند': 'CSH-901201', 'التاريخ': '2026/12/09', 'الوقت': '23:30',
             'النطاق (HR/CASHIER/STORE)': 'CASHIER', 'نوع المستند': 'جرد صندوق يومي (Z-Report)',
-            'كود المنشئ': 'cashier', 'اسم المنشئ': 'أحمد محمود (كاشير الصالة)', 'القسم/الجهة': 'الكاشير الرئيسي - مسائي',
-            'المبلغ (د.ك)': 1420.500, 'حالة الاعتماد': 'معتمد نهائياً',
+            'كود المنشئ': 'cashier', 'اسم المنشئ': 'تيمور كريموف (كاشير الصالة)', 'القسم/الجهة': 'الكاشير الرئيسي - مسائي',
+            'المبلغ (سوم)': 28500000, 'حالة الاعتماد': 'معتمد نهائياً',
             'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'معتمد (أ. طارق الغانم)',
-            'سبب الرفض/ملاحظات': 'مطابق تماماً لتقرير نقاط البيع',
+            'سبب الرفض/ملاحظات': 'مطابق تماماً لتقرير نقاط البيع والبطاقات',
             'البيانات التفصيلية (JSON)': JSON.stringify({
               'الوردية': 'الوردية المسائية',
-              'إجمالي مبيعات نظام الكاشير (POS) (د.ك)': '1420.500',
-              'الجرد النقدي الفعلي بالدرج (د.ك)': '410.000',
-              'إجمالي إيصالات الكي نت (K-NET) (د.ك)': '780.500',
-              'مبيعات تطبيقات التوصيل (آجل) (د.ك)': '230.000'
+              'إجمالي مبيعات نظام الكاشير والضريبة (POS) (سوم)': '28500000',
+              'الجرد النقدي الفعلي بالدرج (سوم)': '8200000',
+              'إجمالي أجهزة الدفع (Uzcard / Humo / Click / Payme) (سوم)': '15800000',
+              'مبيعات تطبيقات التوصيل (Yandex / Uzum / Express24) (سوم)': '4500000'
             })
           },
           {
             'رقم المستند': 'STR-901202', 'التاريخ': '2026/12/10', 'الوقت': '08:15',
-            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'سند استلام وتسليم بضاعة لقسم داخلي',
-            'كود المنشئ': 'store', 'اسم المنشئ': 'خالد الدوسري (أمين المخزن)', 'القسم/الجهة': 'يوسف حسن (شيف المشويات)',
-            'المبلغ (د.ك)': 0, 'حالة الاعتماد': 'معتمد نهائياً',
-            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'لا يتطلب',
-            'سبب الرفض/ملاحظات': 'صرف حصة تجهيز الغداء',
+            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'أمر شراء (PO)',
+            'كود المنشئ': 'store', 'اسم المنشئ': 'رستم أخميدوف (أمين المخزن)', 'القسم/الجهة': 'شركة طشقند للبن والألبان (Tashkent Coffee Supply)',
+            'المبلغ (سوم)': 12400000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
+            'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'قيد الانتظار',
+            'سبب الرفض/ملاحظات': 'تمت مراجعة الفاتورة الضريبية والأسعار',
             'البيانات التفصيلية (JSON)': JSON.stringify({
-              'القسم المستلم للبضاعة': 'المطبخ الرئيسي (Main Kitchen)',
-              'الوردية': 'تجهيز الصباح',
-              'قائمة المواد المنصرفة من المخزن': '1- صدور دجاج طازجة: 25 كجم\n2- لحم تندرلوين مبرد: 15 كجم\n3- زيت زيتون بكر: 10 لتر'
+              'رقم طلب الشراء المرجعي': 'PR-884',
+              'شروط الدفع': 'تحويل بنكي (Перечисление)',
+              'تفاصيل الأصناف والكميات والأسعار الإفرادية بالسوم': '1- حبوب قهوة مختصة (100% Arabica) - 25 كجم × 320,000 سوم = 8,000,000 سوم\n2- حليب طازج كامل الدسم (3.2%) - 200 لتر × 14,000 سوم = 2,800,000 سوم\n3- سيروب نكهات فرنسي - 10 عبوات × 160,000 سوم = 1,600,000 سوم'
             })
           },
           {
-            'رقم المستند': 'STR-901203', 'التاريخ': '2026/12/10', 'الوقت': '09:00',
-            'النطاق (HR/CASHIER/STORE)': 'STORE', 'نوع المستند': 'أمر شراء (PO)',
-            'كود المنشئ': 'store', 'اسم المنشئ': 'خالد الدوسري (أمين المخزن)', 'القسم/الجهة': 'شركة المواشي الكويتية',
-            'المبلغ (د.ك)': 680.000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
+            'رقم المستند': 'HR-901203', 'التاريخ': '2026/12/10', 'الوقت': '09:10',
+            'النطاق (HR/CASHIER/STORE)': 'HR', 'نوع المستند': 'قرار جزاء تأديبي / خصم (مواد 312-315 ТК РУз)',
+            'كود المنشئ': 'manager', 'اسم المنشئ': 'أ. سامي العتيبي (مدير المقهى)', 'القسم/الجهة': 'أليشير يوسوبوف (كبير الباريستا)',
+            'المبلغ (سوم)': 650000, 'حالة الاعتماد': 'بانتظار اعتماد المالك',
             'اعتماد المدير': 'معتمد (أ. سامي العتيبي)', 'اعتماد المالك': 'قيد الانتظار',
-            'سبب الرفض/ملاحظات': 'تمت مراجعة الأسعار والموافقة المبدئية',
+            'سبب الرفض/ملاحظات': 'غرامة 10% من متوسط الأجر الشهري (6,500,000 سوم) - المرة الثانية',
             'البيانات التفصيلية (JSON)': JSON.stringify({
-              'رقم طلب الشراء المرجعي': 'PR-884',
-              'شروط الدفع': 'آجل 15 يوم',
-              'تفاصيل الأصناف والكميات والأسعار الإفرادية': 'لحوم غنم أسترالي مبرد - 100 كجم × 4.500 د.ك = 450 د.ك\nأرز بسمتي هندي فاخر - 10 أكياس × 23 د.ك = 230 د.ك'
+              'بند المخالفة وفق لائحة Cairo Café الداخلية': '1.1 التأخير عن الوردية (15-30 دقيقة): 1: إنذار كتابي | 2: غرامة 10% | 3: غرامة 20% أو إنهاء العقد',
+              'تكرار المخالفة': 'المرة الثانية (2-й раз)',
+              'العقوبة التأديبية الواحدة المقررة (حظر تعدد العقوبات - م313)': 'غرامة 10% من متوسط الأجر الشهري',
+              'إجراء التفسير الكتابي الإلزامي (مادة 313 ТК РУз)': 'تم استلام إفادة / تفسير كتابي من الموظف وأُرفق بالملف',
+              'تاريخ وقوع المخالفة (سقوط الحق بعد 6 أشهر / شهر من الاكتشاف - م314)': '2026-12-09',
+              'تعويض الضرر المادي أو العجز (التزام مستقل - م337) ووقائع المخالفة': 'تأخر عن افتتاح بار القهوة لمدة 22 دقيقة للمرة الثانية خلال الشهر رغم سبق إنذاره كتابياً'
             })
           },
           {
             'رقم المستند': 'HR-901204', 'التاريخ': '2026/12/10', 'الوقت': '09:30',
-            'النطاق (HR/CASHIER/STORE)': 'HR', 'نوع المستند': 'طلب إجازة (سنوية / مرضية / مدفوعة / مخصومة)',
-            'كود المنشئ': 'emp', 'اسم المنشئ': 'يوسف حسن (شيف المشويات)', 'القسم/الجهة': 'يوسف حسن (شيف المشويات)',
-            'المبلغ (د.ك)': 0, 'حالة الاعتماد': 'بانتظار اعتماد المدير',
+            'النطاق (HR/CASHIER/STORE)': 'HR', 'نوع المستند': 'طلب إجازة (سنوية / مرضية / مدفوعة / بدون راتب)',
+            'كود المنشئ': 'emp', 'اسم المنشئ': 'أليشير يوسوبوف (كبير الباريستا)', 'القسم/الجهة': 'أليشير يوسوبوف (كبير الباريستا)',
+            'المبلغ (سوم)': 0, 'حالة الاعتماد': 'بانتظار اعتماد المدير',
             'اعتماد المدير': 'قيد الانتظار', 'اعتماد المالك': 'لا يتطلب',
             'سبب الرفض/ملاحظات': '',
             'البيانات التفصيلية (JSON)': JSON.stringify({
-              'نوع الإجازة': 'إجازة سنوية (مدفوعة الأجر)',
+              'نوع الإجازة (وفق قانون العمل الأوزبكي)': 'إجازة عمل سنوية مدفوعة الأجر (مادة 217 ТК РУз)',
               'تاريخ بداية الإجازة': '2026-12-20',
-              'تاريخ نهاية الإجازة': '2026-12-25',
-              'عدد الأيام': '5',
-              'الموظف البديل أثناء الإجازة': 'الشيف وليد كمال'
+              'تاريخ نهاية الإجازة': '2026-12-26',
+              'عدد أيام التقويم': '7',
+              'الموظف البديل أثناء الإجازة': 'الباريستا ساردور رحيموف'
             })
           }
         ],
         AUDIT: [
-          { 'رقم السجل': 'AUD-1001', 'التاريخ والوقت': '2026/12/10 09:05', 'رقم المستند': 'STR-901203', 'المستخدم': 'أ. سامي العتيبي (مدير التشغيل)', 'الدور': 'MANAGER', 'الإجراء': 'اعتماد مستند', 'التفاصيل': 'الحالة الجديدة: بانتظار اعتماد المالك' }
+          { 'رقم السجل': 'AUD-1001', 'التاريخ والوقت': '2026/12/10 09:12', 'رقم المستند': 'HR-901203', 'المستخدم': 'أ. سامي العتيبي (مدير المقهى)', 'الدور': 'MANAGER', 'الإجراء': 'إنشاء مستند', 'التفاصيل': 'قرار جزاء تأديبي وفق لائحة Cairo Café (مادة 312-313 ТК РУз)' }
         ]
       };
 
@@ -631,7 +725,7 @@
 
       if (action === 'setupDatabase') {
         initDemoDatabase(true);
-        return { status: 'success', message: 'تم تهيئة قاعدة بيانات المطعم التجريبية بنجاح' };
+        return { status: 'success', message: 'تم تهيئة قاعدة بيانات Cairo Café (أوزبكستان - UZS) بنجاح' };
       }
 
       if (action === 'login') {
@@ -651,13 +745,13 @@
         db.DOCUMENTS.forEach(d => {
           const st = d['حالة الاعتماد'];
           const type = d['نوع المستند'];
-          const amt = Number(d['المبلغ (د.ك)'] || 0);
+          const amt = Number(d['المبلغ (سوم)'] || 0);
           if (st === 'بانتظار اعتماد المدير') pendingMgr++;
           if (st === 'بانتظار اعتماد المالك') pendingOwner++;
           if (st === 'معتمد نهائياً') {
             approvedCount++;
             if (type === 'سند قبض نقدي' || type === 'جرد صندوق يومي (Z-Report)') cashIn += amt;
-            if (type === 'سند صرف نقدي' || type === 'تسوية عهدة نقدية') cashOut += amt;
+            if (type === 'سند صرف نقدي' || type === 'تسوية عهدة نقدية' || type === 'صرف حوافز ومكافآت شهرية (مادة 299 ТК РУз)') cashOut += amt;
             if (type === 'أمر شراء (PO)' || type === 'سند استلام بضاعة وتوريد للمخزن') purchasesTotal += amt;
           }
         });
@@ -729,7 +823,7 @@
           'كود المنشئ': user.username,
           'اسم المنشئ': user.fullName,
           'القسم/الجهة': p.targetEntity || user.fullName,
-          'المبلغ (د.ك)': Number(p.amount || 0),
+          'المبلغ (سوم)': Number(p.amount || 0),
           'حالة الاعتماد': status,
           'اعتماد المدير': mgrApproval,
           'اعتماد المالك': ownerApproval,
@@ -815,8 +909,8 @@
       return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function formatKWD(num) {
-      return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' د.ك';
+    function formatUZS(num) {
+      return Math.round(Number(num || 0)).toLocaleString('en-US') + ' سوم';
     }
 
     function showToast(message, type = 'success') {
@@ -1059,15 +1153,15 @@
               <span class="text-xs font-bold text-emerald-100">المقبوضات وإقفالات الكاشير المعتمدة</span>
               <i class="fa-solid fa-cash-register text-emerald-200"></i>
             </div>
-            <p class="text-2xl font-extrabold">${formatKWD(res.cashIn)}</p>
+            <p class="text-xl font-extrabold">${formatUZS(res.cashIn)}</p>
           </div>
 
           <div class="bg-gradient-to-br from-rose-600 to-rose-800 text-white rounded-2xl p-6 shadow-lg">
             <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-bold text-rose-100">سندات الصرف وتسوية العهد المعتمدة</span>
+              <span class="text-xs font-bold text-rose-100">المصروفات وتسوية العهد والحوافز</span>
               <i class="fa-solid fa-money-bill-wave text-rose-200"></i>
             </div>
-            <p class="text-2xl font-extrabold">${formatKWD(res.cashOut)}</p>
+            <p class="text-xl font-extrabold">${formatUZS(res.cashOut)}</p>
           </div>
 
           <div class="bg-gradient-to-br from-slate-800 to-slate-950 text-white rounded-2xl p-6 shadow-lg">
@@ -1075,28 +1169,31 @@
               <span class="text-xs font-bold text-slate-300">أوامر الشراء والتوريد للمخزن</span>
               <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
             </div>
-            <p class="text-2xl font-extrabold text-amber-300">${formatKWD(res.purchasesTotal)}</p>
+            <p class="text-xl font-extrabold text-amber-300">${formatUZS(res.purchasesTotal)}</p>
           </div>
         </div>
 
-        <!-- شرح مسار الدورة المستندية -->
+        <!-- ملخص الضوابط القانونية الأوزبكية المدمجة -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-          <h3 class="text-sm font-extrabold text-slate-800 mb-4">خارطة مسار المستندات والاعتمادات في المطعم</h3>
+          <h3 class="text-sm font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-blue-700"></i>
+            الضوابط القانونية المدمجة (قانون العمل لجمهورية أوزبكستان ТК РУз ولائحة Cairo Café)
+          </h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">1. إنشاء المستند</span>
-              <p class="font-bold text-slate-800 mt-3">الموظف / الكاشير / أمين المخزن</p>
-              <p class="text-slate-500 mt-1 leading-relaxed">يقوم كل مستخدم بإنشاء المستندات التابعة لمجموعته فقط وتتحول تلقائياً لحالة "بانتظار اعتماد المدير".</p>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">المواد 312–315 ТК РУз</span>
+              <p class="font-bold text-slate-800 mt-3">الجزاءات التأديبية والتفسير الكتابي</p>
+              <p class="text-slate-600 mt-1 leading-relaxed">سقف الغرامة 30% من متوسط الأجر الشهري (وتصل إلى 50% للمخالفات الجسيمة). يُحظر الجمع بين الإنذار والغرامة لنفس المخالفة، ويُشترط طلب تفسير كتابي أو محضر شاهدين، ويسري الجزاء لمدة سنة كاملة.</p>
             </div>
             <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">2. المراجعة والاعتماد الأول</span>
-              <p class="font-bold text-amber-950 mt-3">مدير المطعم (MANAGER)</p>
-              <p class="text-amber-800 mt-1 leading-relaxed">يراجع المطابقة التشغيلية؛ المستندات الروتينية تُعتمد نهائياً، والمالية/المصيرية تُحال للمالك.</p>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">المادة 299 ТК РУз</span>
+              <p class="font-bold text-amber-950 mt-3">لائحة الحوافز وبونص المبيعات</p>
+              <p class="text-amber-800 mt-1 leading-relaxed">حافز فردي (ذهبي 95-100، فضي 90-94، برونزي 80-89) وبونص مبيعات 1%-2% (30% مدير، 25% مطبخ، 45% باريستا وويتر وكاشير) بشرط تقييم ≥ 75 درجة وعدم وجود جزاء سارٍ.</p>
             </div>
             <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
-              <span class="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-bold">3. الاعتماد النهائي والرقابة</span>
-              <p class="font-bold text-purple-950 mt-3">المالك (OWNER)</p>
-              <p class="text-purple-800 mt-1 leading-relaxed">يعتمد التعيين، الفصل، أوامر الشراء، سندات الصرف، وجرد الصندوق اليومي مع تسجيل كل حركة في التدقيق.</p>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-bold">المواد 161 و 270 و 337</span>
+              <p class="font-bold text-purple-950 mt-3">المسؤولية المادية وسقف الاستقطاع</p>
+              <p class="text-purple-800 mt-1 leading-relaxed">تعويض العجز أو إتلاف المعدات بالإهمال التزام مستقل عن العقوبة التأديبية، ولا يتجاوز إجمالي الاستقطاعات الشهرية 50% من الأجر المستحق.</p>
             </div>
           </div>
         </div>
@@ -1104,7 +1201,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // ب. صندوق الاعتمادات (APPROVALS INBOX - للمدير والمالك)
+    // ب. صندوق الاعتمادات (APPROVALS INBOX)
     // -------------------------------------------------------------------------
     async function renderApprovals(container) {
       const res = await apiGet({ action: 'getDocuments', domain: 'ALL' });
@@ -1123,7 +1220,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-sm font-extrabold text-slate-800">المستندات المعلقة بانتظار قرارك (${pendingDocs.length})</h3>
-              <p class="text-xs text-slate-500">يمكنك معاينة تفاصيل كل مستند ثم اعتماده أو رفضه مع ذكر السبب</p>
+              <p class="text-xs text-slate-500">يمكنك معاينة تفاصيل كل مستند ومطابقته مع القانون الأوزبكي ثم اعتماده أو رفضه</p>
             </div>
           </div>
 
@@ -1136,7 +1233,7 @@
                   <th class="p-3 font-extrabold">القسم</th>
                   <th class="p-3 font-extrabold">نوع المستند</th>
                   <th class="p-3 font-extrabold">المنشئ / المعني</th>
-                  <th class="p-3 font-extrabold">المبلغ (د.ك)</th>
+                  <th class="p-3 font-extrabold">المبلغ (سوم)</th>
                   <th class="p-3 font-extrabold">الحالة</th>
                   <th class="p-3 font-extrabold">الإجراء</th>
                 </tr>
@@ -1149,7 +1246,7 @@
                     <td class="p-3 font-bold">${escapeHTML(d['النطاق (HR/CASHIER/STORE)'])}</td>
                     <td class="p-3 font-bold text-slate-800">${escapeHTML(d['نوع المستند'])}</td>
                     <td class="p-3">${escapeHTML(d['اسم المنشئ'])}<br><span class="text-[11px] text-slate-500">الجهة: ${escapeHTML(d['القسم/الجهة'])}</span></td>
-                    <td class="p-3 font-extrabold">${Number(d['المبلغ (د.ك)'] || 0) > 0 ? formatKWD(d['المبلغ (د.ك)']) : '-'}</td>
+                    <td class="p-3 font-extrabold">${Number(d['المبلغ (سوم)'] || 0) > 0 ? formatUZS(d['المبلغ (سوم)']) : '-'}</td>
                     <td class="p-3">${statusBadgeHTML(d['حالة الاعتماد'])}</td>
                     <td class="p-3">
                       <div class="flex flex-wrap items-center gap-1.5">
@@ -1213,13 +1310,12 @@
       const availableSchemas = (DOCUMENT_SCHEMAS[domain] || []).filter(s => !s.adminOnly || isAdminOrMgr);
 
       const domainTitles = {
-        HR: { title: 'مستندات الموارد البشرية (HR)', color: 'blue', icon: 'fa-id-card-clip' },
-        CASHIER: { title: 'مستندات الكاشير والخزينة', color: 'emerald', icon: 'fa-cash-register' },
-        STORE: { title: 'مستندات المخازن والمشتريات', color: 'amber', icon: 'fa-boxes-stacked' }
+        HR: { title: 'مستندات الموارد البشرية واللائحة الداخلية (HR)', color: 'blue', icon: 'fa-id-card-clip' },
+        CASHIER: { title: 'مستندات الكاشير والخزينة (UZS)', color: 'emerald', icon: 'fa-cash-register' },
+        STORE: { title: 'مستندات المخازن والمشتريات (UZS)', color: 'amber', icon: 'fa-boxes-stacked' }
       }[domain];
 
       container.innerHTML = `
-        <!-- بطاقات اختيار نوع المستند -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
           <h3 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-2">
             <i class="fa-solid ${domainTitles.icon} text-${domainTitles.color}-600"></i>
@@ -1237,11 +1333,9 @@
             `).join('')}
           </div>
 
-          <!-- حاوية النموذج الديناميكي -->
           <div id="dynamic-doc-form-wrapper" class="border-t border-slate-100 pt-5"></div>
         </div>
 
-        <!-- سجل مستندات هذا القسم -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <h3 class="text-sm font-extrabold text-slate-800">سجل ${domainTitles.title} (${docs.length})</h3>
@@ -1258,7 +1352,7 @@
                   <th class="p-3 font-extrabold">نوع المستند</th>
                   <th class="p-3 font-extrabold">المنشئ</th>
                   <th class="p-3 font-extrabold">المعني / الجهة</th>
-                  <th class="p-3 font-extrabold">المبلغ (د.ك)</th>
+                  <th class="p-3 font-extrabold">المبلغ (سوم)</th>
                   <th class="p-3 font-extrabold">حالة الاعتماد</th>
                   <th class="p-3 font-extrabold">طباعة</th>
                 </tr>
@@ -1312,7 +1406,7 @@
         return `
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">${f.label}</label>
-            <input type="${f.type}" step="${f.type === 'number' ? '0.001' : ''}" name="${f.name}" value="${f.defaultVal || ''}" ${f.required ? 'required' : ''}
+            <input type="${f.type}" step="${f.type === 'number' ? '1' : ''}" name="${f.name}" value="${f.defaultVal || ''}" ${f.required ? 'required' : ''}
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-blue-600 outline-none" />
           </div>`;
       }).join('');
@@ -1336,8 +1430,8 @@
 
           ${schema.hasAmount ? `
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">${schema.amountLabel || 'المبلغ (د.ك)'}</label>
-              <input type="number" step="0.001" min="0" name="amount" value="0" required
+              <label class="block text-xs font-bold text-slate-700 mb-1">${schema.amountLabel || 'المبلغ (سوم UZS)'}</label>
+              <input type="number" step="1" min="0" name="amount" value="0" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold text-blue-800 focus:border-blue-600 outline-none" />
             </div>` : ''}
 
@@ -1399,7 +1493,7 @@
           <td class="p-3 font-bold text-slate-800">${escapeHTML(d['نوع المستند'])}</td>
           <td class="p-3">${escapeHTML(d['اسم المنشئ'])}</td>
           <td class="p-3 font-semibold">${escapeHTML(d['القسم/الجهة'])}</td>
-          <td class="p-3 font-extrabold">${Number(d['المبلغ (د.ك)'] || 0) > 0 ? formatKWD(d['المبلغ (د.ك)']) : '-'}</td>
+          <td class="p-3 font-extrabold">${Number(d['المبلغ (سوم)'] || 0) > 0 ? formatUZS(d['المبلغ (سوم)']) : '-'}</td>
           <td class="p-3">${statusBadgeHTML(d['حالة الاعتماد'])}</td>
           <td class="p-3">
             <button onclick="viewDocumentModal('${escapeHTML(d['رقم المستند'])}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold flex items-center gap-1">
@@ -1422,7 +1516,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // د. معاينة وطباعة المستند الرسمي (OFFICIAL PRINTABLE TEMPLATE)
+    // د. معاينة وطباعة المستند الرسمي (OFFICIAL PRINTABLE TEMPLATE - UZS & РУз)
     // -------------------------------------------------------------------------
     function viewDocumentModal(docId) {
       const d = state.cache.documents.find(x => String(x['رقم المستند']) === String(docId));
@@ -1438,13 +1532,15 @@
         </tr>
       `).join('');
 
+      const isHRDisciplinaryOrHire = d['نوع المستند'].includes('جزاء') || d['نوع المستند'].includes('تعيين') || d['نوع المستند'].includes('إنهاء');
+
       const html = `
         <div dir="rtl" class="border-2 border-slate-900 rounded-2xl p-6 bg-white text-slate-900">
           <div class="flex items-center justify-between border-b-2 border-slate-800 pb-4 mb-5">
             <div>
-              <span class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">نموذج إداري معتمد</span>
+              <span class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">CAIRO CAFÉ - REPUBLIC OF UZBEKISTAN</span>
               <h2 class="text-lg font-extrabold text-slate-900 mt-1">${escapeHTML(d['نوع المستند'])}</h2>
-              <p class="text-xs text-slate-500">إدارة المطعم - نظام الأرشفة والاعتمادات (DMS)</p>
+              <p class="text-xs text-slate-500">مُعد وفق قانون العمل لجمهورية أوزبكستان (ТК РУз) واللائحة الداخلية</p>
             </div>
             <div class="text-left">
               <div class="px-3 py-1 rounded-lg bg-blue-900 text-white font-mono text-xs font-extrabold">${escapeHTML(d['رقم المستند'])}</div>
@@ -1454,9 +1550,9 @@
 
           <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-300 mb-5">
             <div><span class="text-slate-500">مُصدر المستند:</span> <strong>${escapeHTML(d['اسم المنشئ'])}</strong></div>
-            <div><span class="text-slate-500">القسم / الجهة المعنية:</span> <strong>${escapeHTML(d['القسم/الجهة'])}</strong></div>
+            <div><span class="text-slate-500">الموظف / الجهة المعنية:</span> <strong>${escapeHTML(d['القسم/الجهة'])}</strong></div>
             <div><span class="text-slate-500">حالة الاعتماد:</span> <strong>${escapeHTML(d['حالة الاعتماد'])}</strong></div>
-            ${Number(d['المبلغ (د.ك)'] || 0) > 0 ? `<div><span class="text-slate-500">القيمة المالية:</span> <strong class="text-blue-900 text-sm">${formatKWD(d['المبلغ (د.ك)'])}</strong></div>` : ''}
+            ${Number(d['المبلغ (سوم)'] || 0) > 0 ? `<div><span class="text-slate-500">القيمة المالية:</span> <strong class="text-blue-900 text-sm">${formatUZS(d['المبلغ (سوم)'])}</strong></div>` : ''}
           </div>
 
           <table class="w-full text-right border-collapse text-xs border border-slate-300 mb-5">
@@ -1469,6 +1565,18 @@
             </tbody>
           </table>
 
+          ${isHRDisciplinaryOrHire ? `
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-slate-800 mb-5 leading-relaxed">
+              <strong>إقرار الموظف بالعلم والاستلام (Расписка работника об ознакомлении):</strong><br/>
+              أقر أنا الموقع أدناه بأنني اطلعت على هذا القرار وفهمت مضمونه وفق أحكام قانون العمل لجمهورية أوزبكستان واللائحة الداخلية لـ Cairo Café، واستلمت نسخة منه.<br/>
+              <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-amber-200 font-bold">
+                <span>الاسم: ..............................</span>
+                <span>التوقيع: ............................</span>
+                <span>التاريخ: ...... / ...... / 202 م</span>
+              </div>
+            </div>
+          ` : ''}
+
           <!-- خانات التوقيعات والاعتمادات الثلاثة -->
           <div class="grid grid-cols-3 gap-4 pt-4 border-t-2 border-dashed border-slate-300 text-center text-xs">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -1477,7 +1585,7 @@
               <p class="text-[10px] text-emerald-700 mt-1">تم التوقيع إلكترونياً</p>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="font-extrabold text-slate-700 mb-1">2. اعتماد مدير المطعم</p>
+              <p class="font-extrabold text-slate-700 mb-1">2. اعتماد مدير المقهى</p>
               <p class="text-slate-900 font-bold">${escapeHTML(d['اعتماد المدير'])}</p>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -1521,16 +1629,16 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">المجموعة الوظيفية *</label>
               <select name="role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white font-bold">
-                <option value="EMPLOYEE">موظف (HR فقط)</option>
+                <option value="EMPLOYEE">موظف / باريستا (HR فقط)</option>
                 <option value="CASHIER">مجموعة الكاشير (خزينة + HR)</option>
                 <option value="STOREKEEPER">مجموعة المخازن (مخازن + HR)</option>
-                <option value="MANAGER">مدير المطعم (اعتماد أول)</option>
+                <option value="MANAGER">مدير المقهى (اعتماد أول)</option>
                 <option value="OWNER">المالك (اعتماد نهائي)</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
-              <input type="text" name="department" placeholder="المطبخ / الكاشير / المخزن"
+              <input type="text" name="department" placeholder="البار / المطبخ / الكاشير"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:border-blue-600 outline-none" />
             </div>
             <div class="sm:col-span-2 lg:col-span-5 flex justify-end pt-1">
@@ -1631,7 +1739,7 @@
         <div class="max-w-2xl bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
           <div>
             <h3 class="text-base font-extrabold text-slate-800">إعدادات الربط السحابي وقاعدة البيانات</h3>
-            <p class="text-xs text-slate-500 mt-1">اربط هذه الواجهة المستضافة على GitHub مع رابط Google Apps Script Web App</p>
+            <p class="text-xs text-slate-500 mt-1">اربط هذه الواجهة مع رابط Google Apps Script Web App الخاص بـ Cairo Café</p>
           </div>
 
           <div class="space-y-3">
@@ -1684,7 +1792,7 @@
 
     function resetDemoData() {
       initDemoDatabase(true);
-      showToast('تمت إعادة ضبط البيانات التجريبية للمطعم', 'success');
+      showToast('تمت إعادة ضبط البيانات التجريبية (UZS) لـ Cairo Café', 'success');
       refreshCurrentSection();
     }
 
